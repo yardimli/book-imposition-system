@@ -1,0 +1,46 @@
+from __future__ import annotations
+import json
+import os
+import sqlite3
+from pathlib import Path
+from datetime import datetime, timezone
+from . import config
+
+# Never place private PDF files in Apache's document root.
+DATA = Path(config.value('FOLIO_DATA_DIR') or Path.home()/'.local'/'share'/'folio-imposition').resolve()
+
+def now(): return datetime.now(timezone.utc).isoformat()
+
+def connect():
+    DATA.mkdir(parents=True,exist_ok=True)
+    if os.name=='posix': DATA.chmod(0o700)
+    db=sqlite3.connect(DATA/'folio.sqlite3',timeout=30)
+    db.row_factory=sqlite3.Row
+    db.execute('PRAGMA foreign_keys=ON')
+    return db
+
+def init():
+    with connect() as db:
+        db.execute('PRAGMA journal_mode=WAL')
+        db.executescript('''
+        CREATE TABLE IF NOT EXISTS projects (
+            id TEXT PRIMARY KEY, name TEXT NOT NULL, filename TEXT NOT NULL,
+            created TEXT NOT NULL, updated TEXT NOT NULL, inspection TEXT NOT NULL, settings TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS jobs (
+            id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+            created TEXT NOT NULL, status TEXT NOT NULL, progress INTEGER NOT NULL DEFAULT 0,
+            settings TEXT NOT NULL, plan TEXT NOT NULL, error TEXT, report TEXT, manifest TEXT);
+        ''')
+
+def decode(row):
+    if row is None: return None
+    value=dict(row)
+    for key in ('inspection','settings','plan','report','manifest'):
+        if key in value and value[key] is not None: value[key]=json.loads(value[key])
+    return value
+
+def project(id):
+    with connect() as db: return decode(db.execute('SELECT * FROM projects WHERE id=?',(id,)).fetchone())
+
+def job(id):
+    with connect() as db: return decode(db.execute('SELECT * FROM jobs WHERE id=?',(id,)).fetchone())

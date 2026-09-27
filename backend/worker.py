@@ -1,0 +1,66 @@
+"""One durable SQLite-backed worker. Start one worker process per installation."""
+import json
+import logging
+import platform
+import time
+from importlib.metadata import version
+from . import store
+from .engine import Settings, compose, VERSION
+
+def run_once():
+    with store.connect() as db:
+        db.execute('BEGIN IMMEDIATE')
+        row=db.execute("SELECT * FROM jobs WHERE status='queued' ORDER BY created LIMIT 1").fetchone()
+        if row is None: return False
+        job=store.decode(row)
+        db.execute("UPDATE jobs SET status='running',progress=5 WHERE id=?",(job['id'],))
+    from .process_runner import run_pdf_task
+    try:
+        run_pdf_task('compose',job['id'],timeout=180)
+    except Exception:
+        logging.exception('Bounded PDF task failed')
+        with store.connect() as db:
+            db.execute("UPDATE jobs SET status=CASE WHEN status='cancelling' THEN 'cancelled' ELSE 'failed' END,error='PDF processing exceeded its resource limit or could not complete.' WHERE id=? AND status IN ('running','cancelling')",(job['id'],))
+        directory=store.DATA/job['project_id']
+        (directory/f"{job['id']}.partial.pdf").unlink(missing_ok=True)
+    return True
+
+def execute_job(id):
+    job=store.job(id)
+    if not job:return
+    project=store.project(job['project_id'])
+    if not project:return
+    directory=store.DATA/project['id']
+    def cancelled():
+        current=store.job(id)
+        return current is None or current['status'] in ('cancelled','cancelling')
+    def progress(value):
+        with store.connect() as db: db.execute("UPDATE jobs SET progress=? WHERE id=? AND status='running'",(value,id))
+    try:
+        output=directory/f'{id}.pdf'
+        report=compose(directory/'source.pdf',output,Settings(**job['settings']),project['inspection'],job['plan'],cancelled,progress)
+        manifest=dict(engine=VERSION,python=platform.python_version(),pikepdf=version('pikepdf'),
+            source_sha256=project['inspection']['sha256'],source_filename=project['filename'],created=job['created'],
+            controller='Fiery — exact version not yet verified',settings=job['settings'],plan=job['plan'],report=report)
+        manifest_path=directory/f'{id}.json'
+        manifest_path.write_text(json.dumps(manifest,indent=2),encoding='utf-8')
+        with store.connect() as db:
+            if cancelled():
+                output.unlink(missing_ok=True); manifest_path.unlink(missing_ok=True)
+                db.execute("UPDATE jobs SET status='cancelled' WHERE id=?",(id,))
+            else: db.execute("UPDATE jobs SET status='complete',progress=100,report=?,manifest=? WHERE id=?",(json.dumps(report),json.dumps(manifest),id))
+    except InterruptedError:
+        with store.connect() as db: db.execute("UPDATE jobs SET status='cancelled' WHERE id=?",(id,))
+    except Exception:
+        logging.exception('Job %s failed',id)
+        with store.connect() as db: db.execute("UPDATE jobs SET status='failed',error=? WHERE id=?",('PDF processing failed. Check the private worker log.',id))
+
+def main():
+    store.init()
+    with store.connect() as db:
+        db.execute("UPDATE jobs SET status='failed',error='Worker restarted during processing. Generate again to retry.' WHERE status='running'")
+        db.execute("UPDATE jobs SET status='cancelled' WHERE status='cancelling'")
+    while True:
+        if not run_once(): time.sleep(.5)
+
+if __name__=='__main__': main()

@@ -1,0 +1,31 @@
+[Unit]
+Description=Folio private API
+After=network.target
+
+[Service]
+User=folio
+Group=folio
+WorkingDirectory=/opt/folio
+Environment=FOLIO_ENV_FILE=/opt/folio/.env
+Environment=FOLIO_DATA_DIR=/var/lib/folio
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/folio/.venv/bin/python -m uvicorn backend.app:app --host 127.0.0.1 --port 8765 --no-proxy-headers --limit-concurrency 32
+Restart=on-failure
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/folio
+CapabilityBoundingSet=
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+MemoryMax=3G
+TasksMax=64
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

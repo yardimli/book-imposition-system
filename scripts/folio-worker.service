@@ -1,0 +1,32 @@
+[Unit]
+Description=Folio PDF worker
+After=network.target
+
+[Service]
+User=folio
+Group=folio
+WorkingDirectory=/opt/folio
+Environment=FOLIO_ENV_FILE=/dev/null
+Environment=FOLIO_DATA_DIR=/var/lib/folio
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/folio/.venv/bin/python -m backend.worker
+Restart=on-failure
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/folio
+InaccessiblePaths=/opt/folio/.env
+CapabilityBoundingSet=
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX
+MemoryMax=3G
+TasksMax=64
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target
