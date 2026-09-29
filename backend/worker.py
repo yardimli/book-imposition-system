@@ -41,7 +41,7 @@ def execute_job(id):
         report=compose(directory/'source.pdf',output,Settings(**job['settings']),project['inspection'],job['plan'],cancelled,progress)
         manifest=dict(engine=VERSION,python=platform.python_version(),pikepdf=version('pikepdf'),
             source_sha256=project['inspection']['sha256'],source_filename=project['filename'],created=job['created'],
-            controller='Fiery — exact version not yet verified',settings=job['settings'],plan=job['plan'],report=report)
+            download_filename=job['plan'].get('download_filename'),book_name=job['plan'].get('book_name'),controller='Fiery — exact version not yet verified',settings=job['settings'],plan=job['plan'],report=report)
         manifest_path=directory/f'{id}.json'
         manifest_path.write_text(json.dumps(manifest,indent=2),encoding='utf-8')
         with store.connect() as db:

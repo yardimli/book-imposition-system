@@ -1,5 +1,5 @@
 [Unit]
-Description=Folio private API
+Description=BookCoverZone Imposition Service API
 After=network.target
 
 [Service]

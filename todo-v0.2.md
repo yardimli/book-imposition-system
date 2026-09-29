@@ -1,156 +1,217 @@
 # BookCoverZone Imposition Service — v0.2 TODO
 
-Prepared: 2026-09-28. Status: planning only. No application implementation is authorized by this document alone. All unchecked items are proposed work, not delivered features.
+Updated: 2026-09-28. Implementation authorized by the user and completed locally. Server deployment and physical production acceptance remain open below.
 
-## Scope and comparison with v0.1
+## Confirmed behavior
 
-New requirements: explicit Rows × Columns selection; four named workflow styles; full English/Turkish interface; help beside every option; BookCoverZone branding and export filenames; a separate centre-cross toggle.
+- [x] Multi-Up: each occupied grid position produces one complete copy of the same book. Copies means total books; the last partial group has unused blank cells.
+- [x] Saddle Stitch: one booklet by default; optional pages-per-signature must be a multiple of four. Each final signature pads only to its next multiple of four.
+- [x] Sequential: cut piles in front-view row-major order, preserve ascending sheet order within each pile, then combine them by batch/copy.
+- [x] Odd page counts receive a blank reverse plus only the extra blank positions required by the selected workflow, rather than an unnecessary whole blank physical sheet.
+- [x] Step & Repeat: select one source page and a number of identical single-sided output sheets.
+- [x] Rows run top-to-bottom; columns left-to-right. Page orientation is separate from the grid.
+- [x] Back artwork rotates by 0° for the upright/long binding choice and 180° for the inverted/short choice, relative to front placement. Derive the physical Fiery flip from sheet orientation and placement rotation.
+- [x] Separate book binding side from duplex flip; inside/outside bleed follows source parity and first-page-side choice.
+- [x] Default new projects to schema v2, sequential workflow, automatic fit, detected per-edge bleed and centre cross off. Preserve v1 geometry in existing projects until explicitly enabled.
 
-Expanded requirements: per-edge PDF bleed detection and selection, duplex orientation controls, layout explanations and workflow-specific previews. Per-edge bleed and optional saddle stitch were already on the roadmap but were not implemented. Existing cut-and-stack behavior must be mapped to the new workflow definitions before replacing it.
+## Backend
 
-Retain: interior-only PDFs in single-page reading order; responsive Tailwind UI; original-size vector composition and input color preservation; exact sheet dimensions; Fiery operator settings; username/password authentication; private storage; explicit project deletion; saved exports and reproducible job snapshots. Cream/white stock remains job metadata unless a separate printer integration is approved.
+- [x] Versioned settings, validation and legacy engine compatibility.
+- [x] Exact manual Rows × Columns; automatic capacity selection remains optional. No silent grid substitution or scaling.
+- [x] Four workflow engines with immutable page/copy/batch/block/signature provenance and explicit blank reasons.
+- [x] Physical back-cell reflection and head rotation for both flips and rotated placement; preserve calibration offsets.
+- [x] Required sheet dimensions and selected fit allowances for bleed, marks, margins, gutters and offsets; explain failures and alternatives.
+- [x] Actual mark clearance replaces the old fixed 6 mm reserve for v2 jobs.
+- [x] Per-page, per-edge declared/available bleed from PDF boxes, normalized for rotation and UserUnit.
+- [x] Independent top/bottom/inside/outside controls; inside can be zero. Step & Repeat uses left/right.
+- [x] Automatic detection with zero fallback for missing explicit metadata; manual values cannot exceed existing source bounds. Never fabricate bleed artwork.
+- [x] Safe clipping and conservative duplex spacing. The largest selected bleed on each axis reserves a symmetric envelope; disabling inside bleed does not always reduce the required sheet size.
+- [x] Saddle pages meet at the fold; clip fold-side bleed and omit cut marks on the fold. Creep compensation is deferred and stated in instructions.
+- [x] Optional fixed centre cross on every printed side: 6 mm horizontal/vertical spans, 0.25 pt grayscale-black stroke, unaffected by back offsets.
+- [x] Preserve source vectors, fonts and colors; paper stock remains job metadata.
+- [x] Reopen generated PDFs to verify page count and exact sheet dimensions.
+- [x] Bound grids, copies, signatures, sheets and total placement count before generating large plans.
+- [x] Keep authentication, CSRF, private persistence and bounded isolated PDF processing.
 
-## 1. Resolve workflow definitions before engine implementation
+## Frontend
 
-- [ ] Produce numbered front/back diagrams and physical cut/stack instructions for each workflow; confirm these before writing page-order logic.
-- [ ] **Sequential Cut & Stack:** define the sequence that yields one ordered book block after cutting and combining grid positions. Confirm pile order, sheet stacking direction, batch boundaries and handling of multiple requested copies. Do not assume row-by-row placement produces this result.
-- [ ] **Multi-Up Cut & Stack:** confirm whether the intended output is multiple complete identical books, multiple sections of one book, or another arrangement. Specify how each grid position/group and stack depth contributes to each finished block. This distinction cannot safely be inferred from the name alone.
-- [ ] Clarify “padding odd total pages with a blank sheet.” Proposed behavior: insert one blank PDF page as the last leaf's reverse, then add only the additional blank positions required by the grid/batch. A whole blank physical sheet adds two sides and is a different operation.
-- [ ] **Saddle Stitch:** confirm maximum pages per signature, whether signatures are separate booklets or gathered into one book, final partial-signature behavior, and reading/binding direction. The requested grid is one row × two columns, duplex, with each signature padded to a multiple of four.
-- [ ] **Step & Repeat:** confirm that the user chooses one source page from the uploaded PDF and repeats it on a single-sided grid. Decide whether the output is one repeated sheet or a specified number of identical sheets; do not silently repeat every source page.
-- [ ] Define Rows as top-to-bottom and Columns as left-to-right in the front-sheet view. Define trim orientation separately from grid dimensions.
-- [ ] Confirm the requested Long-Edge = upright/0° and Short-Edge = inverted/180° back-orientation convention using physical examples. Specify whether these angles are relative to the front placement after source/page rotation normalization.
-- [ ] Distinguish physical sheet duplex flip from the book's binding side. Binding side also determines inside/outside bleed; it must not be inferred solely from the duplex toggle.
-- [ ] Set initial defaults for workflow, grid, language and centre-cross state. Proposed centre cross default: off for migrated projects, user-selectable for new jobs.
+- [x] Workflow, manual/automatic grid and page orientation selectors.
+- [x] Saddle locks 1 × 2 with zero gutter; optional signature size. Step & Repeat disables duplex controls and exposes source-page selection.
+- [x] Workflow-aware copy/batch controls and physical sheet, blank, book and signature counts.
+- [x] Required dimensions and fit allowances alongside the preview; generated-PDF preview and stale-export notice.
+- [x] Numbered grid diagram, trim rectangles and conservative selected-bleed envelope; centre cross visible in diagram and generated PDF.
+- [x] Front/back/through-sheet overlay uses actual job geometry. Single-sided outputs disable back/overlay.
+- [x] Display the Fiery flip appropriate to the previewed export, including when current settings differ.
+- [x] Accessible question-mark help for imposition settings, with click/tap, keyboard and Escape support.
+- [x] Responsive Tailwind interface; tested phone viewport at 390 × 844 and desktop.
+- [x] English/Türkçe selector on login and workspace, persistent choice, translated controls/help/errors/statuses and print instructions.
+- [x] Unicode Turkish calibration labels with embedded fonts; numbered targets, upright arrow and exact dimensions.
+- [x] Preserve user-supplied titles and book content without translation. Saved artifact language remains part of its snapshot.
+- [x] Download old completed jobs from Exports even after changing settings.
 
-## 2. Frontend workflow and grid controls
+## Branding, storage and deployment
 
-- [ ] Add a clearly labeled workflow selector with the four requested names and short descriptions.
-- [ ] Add editable Rows and Columns fields with valid integer ranges and a visible diagram. Retain automatic fit as an optional suggestion; manual values must not be silently replaced.
-- [ ] Show the page orientation used within cells and allow a supported orientation choice. Avoid silently switching a requested 2 × 2 layout into three stacked pages.
-- [ ] Lock saddle stitch to 1 × 2 and duplex, explaining why. Hide or disable controls that do not apply to the selected workflow.
-- [ ] Show a source-page selector and single-sided status for Step & Repeat; disable duplex-only settings there.
-- [ ] Expose confirmed signature, batch, copies and block-count controls only where relevant. Explain application-expanded copies versus Fiery print quantity.
-- [ ] Display pages per side, physical sheets, signatures/blocks, and blank page/position counts with unambiguous labels.
-- [ ] Mark previews as out of date after settings change; distinguish the current plan from a previously generated PDF and its download.
-- [ ] Maintain responsive Tailwind layouts, usable phone controls, keyboard navigation and accessible labels.
+- [x] Display BookCoverZone Imposition Service; update API title, browser title, launch messages and systemd descriptions. Keep existing service IDs, paths and environment variable names.
+- [x] Export `<BookName>_BookCoverZone_IMPOSITION.pdf`, including Turkish characters and safe filename sanitization.
+- [x] Capture book title/download filename when queuing a job; later project renaming does not change historical downloads.
+- [x] Store files under immutable job IDs; calibration and manifest filenames remain distinct.
+- [x] Retain sources, completed exports and legacy settings. Record settings, source/output hashes, plan and engine version in manifests.
+- [x] Update dependencies and version to 0.2.0; add ReportLab for Unicode calibration output.
+- [x] Update Ubuntu instructions for private `/opt/folio/.python`, existing `.venv`, `folio` account and server-side builds.
+- [x] Add explicit upgrade, private backup and rollback instructions in UPGRADE-v0.2.md.
+- [x] Keep source archives inaccessible through the local Apache source-root configuration.
 
-## 3. Layout engine and page sequencing
+## Verification completed locally
 
-- [ ] Introduce versioned workflow-specific settings and validators; enforce the same constraints in the API and UI.
-- [ ] Separate source-page assignment, physical front/back placement, page orientation, bleed clipping and mark generation so they can be verified independently.
-- [ ] Validate the exact requested grid at 100% scale. Never shrink, crop away required content or drop cells to force a fit.
-- [ ] Report required versus available width/height, identifying contributions from trim, each bleed edge, gutters, margins, marks and alignment offsets.
-- [ ] Suggest feasible alternatives without applying them automatically: rotate pages, change the sheet, change the grid, or revise optional marks/spacing.
-- [ ] Review the fixed 6 mm all-edge mark reservation. Calculate clearance from actual selected mark geometry; keep any proposed side-only marks or shorter mark lengths as explicit options, not hidden changes.
-- [ ] Implement Sequential Cut & Stack according to the approved sequence, including odd pages, incomplete stacks, batches and copies.
-- [ ] Implement Multi-Up Cut & Stack according to the approved block distribution; keep copy boundaries and partial blocks distinct.
-- [ ] Implement saddle-stitch page pairing, front/back sides, nested-sheet order and per-signature padding. Save explicit signature boundaries.
-- [ ] Decide whether saddle-stitch creep is in v0.2. If deferred, state that no thickness compensation is applied; if included, add paper-caliper inputs and validate safe content displacement.
-- [ ] Implement Step & Repeat from the selected source page with no generated back sides or booklet padding.
-- [ ] Keep a traceable map from each output position to source page, copy, batch, block, signature and blank reason.
-- [ ] Preserve source color resources, fonts, vectors and output intents where supported. Do not silently convert grayscale/color based on paper stock.
+- [x] 72 Python tests pass, including legacy regression tests.
+- [x] Independently reconstruct cut-and-stack page order and duplex head direction, multiple copies and batches.
+- [x] Saddle pairing/padding tests for 4/8/12/17 pages and optional signatures.
+- [x] Multi-Up complete-copy separation; Step & Repeat source page and single-sided counts.
+- [x] Asymmetric/no-inside bleed and rotated source edge conversion tests.
+- [x] Exact front/back centre coordinates, including offsets; final dimensions and Unicode filenames.
+- [x] Regression cases for 130.18 × 204.96 mm trim on 285 × 420, 300 × 430 and 300 × 450 mm sheets. With 2.12 mm bleed, 5 mm margin and both mark types, the first two fail a manual 2 × 2 and 300 × 450 fits.
+- [x] API snapshot/rename and historical download compatibility tests.
+- [x] Local Apache/PHP → authenticated upload → all four worker workflows → download checks; logout restores HTTP 401 on private routes.
+- [x] Browser checks for English/Turkish, help dismissal, forced saddle controls, mobile generation and preview. No browser console errors during these checks.
+- [x] Rendered numbered output and Turkish calibration PDF visual checks.
+- [x] TypeScript and production frontend build pass; pinned Python dependencies report no known vulnerabilities at audit time.
 
-## 4. Duplex positioning and binding controls
+## Remaining release/operator acceptance
 
-- [ ] Add the requested Long-Edge / Short-Edge control with clear upright/inverted back illustrations and help text.
-- [ ] Apply approved 0°/180° back orientation together with the required back-cell position mapping. Rotation alone must not replace duplex registration logic or mirror the artwork.
-- [ ] Handle portrait/landscape sheets, rotated source pages and rotated placements consistently.
-- [ ] Preserve adjustable back-side X/Y calibration offsets and include their effect in fit checks.
-- [ ] Save binding direction, flip convention, rotations and offsets in each export snapshot and operator instructions.
-- [ ] Extend the duplex calibration PDF with numbered positions, arrows and the new orientation convention.
-- [ ] Validate every duplex workflow by flipping physical proof sheets using the stated Fiery setting.
+- [ ] Upload and verify this release on the actual Ubuntu server using UPGRADE-v0.2.md. Local Windows/Apache tests do not establish Linux service permissions or live-host configuration.
+- [ ] Physically print, flip, cut/fold and assemble numbered proofs on the actual Fiery/Xerox controller. Verify registration, feed direction and output-stack ordering before production.
+- [ ] Test backup/restore on the actual deployment and confirm operational recovery.
+- [ ] Optional native Turkish prepress terminology review with the operator.
 
-## 5. Per-edge bleed from the supplied PDF
+## Separate retained backlog (not delivered by v0.2)
 
-- [ ] Add independent enable/value controls for Top, Bottom, Outside and Inside bleed. Support Inside = 0 without discarding usable bleed on the other three edges.
-- [ ] Read explicit TrimBox, BleedBox and MediaBox values per page. Identify fallback boxes and missing or inconsistent metadata rather than presenting them as certain detection.
-- [ ] Calculate available and declared bleed independently on all four edges, respecting source rotation and UserUnit.
-- [ ] Map logical Inside/Outside to left/right using source-page parity, the approved binding direction and first-page-side setting. Keep that mapping when pages move around an imposed sheet.
-- [ ] Provide physical Left/Right handling where a book's Inside/Outside distinction does not apply, such as Step & Repeat.
-- [ ] Offer automatic detection and manual overrides, displaying detected values and any pages with insufficient bleed.
-- [ ] Define how automatic mode handles variation between pages; show the limiting values instead of guessing or extending artwork.
-- [ ] Use the bleed already present in the source PDF. Do not add it a second time, enlarge the trim, stretch content or fabricate missing edge artwork.
-- [ ] Check selected bleed against each page's available bounds, and clip placement appropriately so neighboring cells cannot receive unintended artwork.
-- [ ] Explain that PDF boxes describe declared space; they do not prove artwork actually fills that space.
-- [ ] Preview trim and selected bleed boundaries and explain any resulting grid-fit failure.
+- [ ] Certified PDF/X-1a / PDF/X-3 conversion plus independent validation. Current output remains ordinary PDF; no universal Xerox compatibility or best-quality guarantee is claimed.
+- [ ] Saddle-stitch creep/paper-caliper compensation.
+- [ ] More compact placement exploiting asymmetric bleed per cell (current symmetric spacing is deliberately conservative).
+- [ ] Full live-host security assessment, printer presets and richer source versioning.
 
-## 6. Centre registration cross
+These pending items do not change retained exports or invent printer capabilities. Projects remain until explicitly deleted.
 
-- [ ] Add a distinct “Centre cross” on/off toggle, independent of existing corner registration crosses and crop marks.
-- [ ] Draw a vector cross at exactly sheet width ÷ 2 and sheet height ÷ 2 in normalized output sheet coordinates, on both sides of every duplex sheet.
-- [ ] Keep the centre target fixed in sheet coordinates when page artwork receives back-side calibration offsets; document this behavior. If a target intended to follow artwork is needed, define it as a separate option.
-- [ ] For single-sided Step & Repeat, draw the cross on the sole printed side when enabled.
-- [ ] Define line length, stroke and print color; choose a suitable grayscale-compatible default and document any registration-color policy.
-- [ ] Show the cross in previews and warn if it overlaps page content or lies in a finished trim area. Do not silently move it away from the centre.
-- [ ] Verify identical front/back coordinates mathematically. Explain that physical overlap still depends on printer registration and calibration.
+## UI scrolling follow-up
 
-## 7. Help beside every option
+- [x] Remove the settings pane height cap and internal overflow; use document scrolling.
+- [x] Keep the editor heading sticky and the setup/export tabs below it.
+- [x] Stick short desktop previews under the heading; let tall previews scroll until their lower edge is visible before sticking.
+- [x] Remove the fixed -90px tooltip offset and constrain help bubbles to the available viewport, including phone scrollbar space.
+- [x] Verify TypeScript/build, desktop tall/short previews, and mobile tooltip bounds in the browser.
 
-- [ ] Inventory every configurable field, selector and toggle, including dimensions, stock, workflows, bleed edges, marks, flip, grid, copies, batches and signature controls.
-- [ ] Add a question-mark help button beside each option with a short explanation, units where relevant, and its effect on the output.
-- [ ] Include concise examples for confusing options, especially cut-and-stack modes, inside/outside bleed and duplex flip.
-- [ ] Make help available by click/tap and keyboard; support Escape dismissal and screen readers. Do not rely only on hover.
-- [ ] Explain disabled choices and validation failures near the relevant field.
 
-## 8. English and Turkish throughout the system
+## Branding icon follow-up
 
-- [ ] Add an English / Türkçe language selector accessible on the login page and within the workspace; persist the choice.
-- [ ] Move UI strings into translation resources rather than embedding text in components.
-- [ ] Translate all screens, help, validation, authentication errors, job statuses, empty states, dialogs, preview labels and operator instructions.
-- [ ] Have backend errors/warnings expose stable codes and parameters so the frontend can translate them; retain useful private diagnostic logs.
-- [ ] Localize user-facing calibration/instruction PDFs and reports where generated. Keep machine-readable manifest keys and workflow IDs stable.
-- [ ] Save the language used for generated human-readable job artifacts so redownloads remain unchanged.
-- [ ] Support Turkish characters in book names and PDF text, UTF-8 downloads and locale-appropriate number/date display. Accept and validate decimal input without unit or precision changes.
-- [ ] Review Turkish print terminology, text overflow and screen-reader language attributes. Do not translate the user's book content or project title automatically.
+- [x] Generate a red square book-printing icon with the imagegen skill.
+- [x] Add PNG favicon and Apple touch icon links to the HTML entry point.
+- [x] Replace sidebar and login branding icons with the generated project asset.
+- [x] Verify the production build and browser asset loading; Vite includes the icon in local and Ubuntu builds.
 
-## 9. Branding and exported filenames
+- [x] Optimize the app, favicon and touch icon to a 128 × 128 PNG (6.9 KB, down from 930.9 KB); retain the original source image without loading it in the UI.
 
-- [ ] Rename the displayed product to **BookCoverZone Imposition Service** on login, headers, browser title, help, API metadata and operator documents.
-- [ ] Update service descriptions, deployment documentation and local launcher messages. Keep existing service unit IDs and URLs unless an explicit migration is planned; changing a display name must not break installations.
-- [ ] Download imposed PDFs as `<BookName>_BookCoverZone_IMPOSITION.pdf`.
-- [ ] Use the project/book title, removing a trailing `.pdf` only when deriving the initial title from the source filename. Preserve Turkish characters and normal spaces.
-- [ ] Sanitize separators, control characters, unsafe header characters and excessively long names; use a defined fallback if the sanitized title is empty.
-- [ ] Keep stored files addressed by immutable job IDs so equal book names cannot overwrite another export.
-- [ ] Save the export title/filename with the job snapshot so later project renaming does not silently rename historical downloads. Keep the exact requested suffix without an added timestamp.
-- [ ] Define separate filenames for manifests and calibration PDFs; do not mislabel them as production impositions.
 
-## 10. Persistence, migration, security and deployment
+## Checkbox interaction fix
 
-- [ ] Migrate existing projects to versioned settings without changing or deleting stored source PDFs or completed exports.
-- [ ] Map v0.1 cut-and-stack settings to the approved v0.2 workflow only after confirming equivalent ordering; preserve old settings for historical jobs.
-- [ ] Record new workflow/grid/bleed/centre-cross/language settings, source hash and engine version in immutable manifests.
-- [ ] Preserve authentication, CSRF checks, private storage, parser isolation/time limits and active-content checks for every new code path.
-- [ ] Bound rows, columns, copies, signatures, total output pages and job complexity before allocating large plans.
-- [ ] Update Ubuntu instructions with the verified `/opt/folio/.python` installation path, deployment ownership, `folio` service account, private `.env`, and gateway publishing checks.
-- [ ] Prepare backup, migration and rollback instructions; deploy UI/API/worker changes together and verify compatible settings versions.
+- [x] Separate help buttons from checkbox labels; explicitly associate switch and caption labels with each checkbox.
+- [x] Verify all bleed, mark and first-page switches toggle both ways; saved off states persist after reload.
+- [x] Verify keyboard Space, caption clicks and independent help behavior; restore QA project settings after checks.
+- [x] TypeScript and production frontend build pass.
 
-## 11. Acceptance tests and release gate
+## Duplex Step & Repeat update — supersedes single-sided behavior above
 
-- [ ] Independently reconstruct page order after simulated cutting/stacking for both cut-and-stack workflows; test multiple copies, partial batches and each approved grid.
-- [ ] Fold and read numbered saddle-stitch examples with 4, 8 and 12 pages; test odd source counts, signature boundaries and final padding.
-- [ ] Verify Step & Repeat repeats exactly the chosen page, emits only front sides, and respects requested sheet quantity.
-- [ ] Verify front/back position and head direction for both flip settings, sheet orientations, page rotations and calibration offsets.
-- [ ] Test asymmetric/no-inside bleed, recto/verso mapping, missing PDF boxes, rotated pages and mixed available bleed.
-- [ ] Regression-test the reported 130.18 × 204.96 mm pages on 285 × 420, 300 × 430 and 300 × 450 mm sheets. Show why a 2 × 2 grid fits or fails under the actual bleed/mark settings.
-- [ ] Confirm centre targets occupy identical PDF coordinates on fronts/backs, including odd/even grids and enabled calibration offsets.
-- [ ] Verify sheet dimensions, clipping, vector content, output page counts and safe downloads after every workflow.
-- [ ] Check English/Turkish completeness, mobile layouts, keyboard help access, Turkish filenames and API error translations.
-- [ ] Verify old projects and saved exports remain readable; new settings do not mutate existing jobs.
-- [ ] Run authenticated upload → configure → generate → preview → download tests through Apache/PHP on Ubuntu.
-- [ ] Physically print, cut/fold and assemble numbered proofs on the actual Fiery/Xerox workflow before production acceptance.
+- [x] Add independently selectable front/back source pages; repeat the pair across matching duplex grids.
+- [x] Enable flip, back offsets and front/back overlay; validate source bounds and bleed on both selected pages.
+- [x] Copies means physical sheets; emit two PDF pages per sheet with correct back rotation and cell reflection.
+- [x] Update English/Turkish labels, help and saved Fiery instructions.
+- [x] Preserve historical single-sided exports; flag them as outdated for new duplex generation.
+- [x] Verify duplex repeat geometry, rendered page content and the browser workflow; 76 tests pass, and a two-sheet/four-PDF-page job was generated through the local Apache UI.
 
-## Separate production work still pending
 
-PDF/X-1a / PDF/X-3 conversion and independent compliance validation remain unfinished v0.1 roadmap items. Do not label v0.2 exports as PDF/X without completing that work. Confirm whether certified legacy PDF/X is a release blocker; it is not implicitly delivered by the workflow additions above.
 
-Other retained backlog items include backup/restore testing, full live-host security assessment, richer source replacement/versioning and printer preset management. They remain separate unless explicitly included in v0.2.
+## Optional mark spacing and explicit layout override — engine 0.2.2
 
-## Suggested implementation order — after coding is authorized
+- [x] Add a fourth EN/TR print-mark switch: **Draw marks without reserving space**. Default off; enabled for v0.2 projects.
+- [x] When enabled, crop marks and registration crosses reserve zero space; the same grid and positions are used as without marks. Centre cross remains fixed at sheet centre. Explicit sheet clipping draws only in-sheet portions, without enlarging the PDF.
+- [x] Add **Export anyway — high risk of unusable or unexpected results** for trim mismatch, missing bleed, grid-fit and stale layout-choice failures.
+- [x] Keep override per export, store it with immutable settings/plan and warnings, show high-risk status and print instructions in both languages. Restoring settings does not silently enable future overrides.
+- [x] Forced layout keeps requested sheet dimensions and manual grid; content can overlap or clip. Missing bleed is clamped to available source; artwork is never scaled or invented. Auto mode falls back to at least one cell only when no valid fit exists.
+- [x] Preserve PDF parsing, source-page bounds, signature constraints, resource limits, authentication and PDF/X restrictions.
+- [x] Regression suite: original 76 tests pass; 8 new mark/override tests pass, including actual PDF dimensions, API/worker completion, snapshots and mandatory guards. Production frontend build passes.
+- [x] Local Apache browser: tight 2×2 restored by toggle, forced PDF completed with visible warning, normal QA settings restored without carrying override forward.
+- [ ] Deploy to Ubuntu and perform physical Fiery proof (not performed locally).
 
-1. Confirm page-order examples and the open workflow decisions.
-2. Version settings and plan migrations; define independent ordering/geometry tests.
-3. Implement grid fit, per-edge bleed and duplex geometry.
-4. Implement each workflow and centre-cross generation.
-5. Build workflow UI, fit explanations, help, translations and branding.
-6. Complete migration, Ubuntu checks and physical print acceptance.
+
+## Preview zoom and full-resolution opening
+
+- [x] Add Normal and Fit width preview sizes; preserve the existing Normal appearance and fill the preview-stage content width in Fit width mode, including wide screens.
+- [x] Re-render PDF.js canvases at their displayed width; keep front/back overlay aligned and preserve exported dimensions.
+- [x] Open the original vector PDF in a new tab at the current sheet/side and 100% viewer zoom. Overlay opens the front page, explained in the link tooltip; overlay remains in the app.
+- [x] Add English/Turkish labels, responsive controls, keyboard-accessible selected states and disabled full-resolution action before a generated PDF is available.
+- [x] Production build passes; browser verified 300-to-540 px expansion, page-4 targeting for sheet-2 back, and new-tab creation without console errors. Native PDF display depends on browser PDF-viewer support.
+
+
+## Separate X/Y gutters and editable trim origins — engine 0.2.3
+
+- [x] Independent horizontal and vertical gutters; old projects fall back to the previous gutter on both axes.
+- [x] Show calculated centred column-X and row-Y positions; edit coordinates to lock the current grid/orientation. Reset restores automatic centring. Changing gutters, grid count/mode or orientation resets custom positions.
+- [x] Coordinates use front-sheet bottom-left origin. Row 1 is the bottom row. Back placements and crop/registration marks reflect custom positions for duplex; centre cross stays at physical sheet centre.
+- [x] Validate counts, ordering, overlap and physical fit; preserve explicit high-risk geometric override. Saddle stitch retains its fixed fold geometry.
+- [x] Save editable positions and X/Y gutters with projects and immutable export settings; translate controls/help to Turkish.
+- [x] Exact zero-bleed examples: 135x195 on 410x285 rotated, X gutter 10/Y gutter 2 gives X=[5,210], Y=[6.5,143.5]; 135x210 on 440x285 rotated, X gutter 10/Y gutter 5 gives X=[5,225], Y=[5,145]. These positions do not reproduce Preps mixed per-row rotation, which is outside this change.
+- [x] 84 regression tests and 7 new tests pass; new tests cover both examples, mirrored duplex marks, backward compatibility, override checks and PDF placement. Browser tested calculated positions and a custom-position export.
+
+
+## Numbered settings tabs and visible coordinate fields
+
+- [x] Replace the long settings form with accessible tabs: 01 Interior, 02 Paper, 03 Bleed & marks, 04 Layout, 05 Output. Keep Exports separate and show only the active settings panel. Support arrow keys, Home and End.
+- [x] Show column/row coordinates directly in tab 04 instead of hiding them in a collapsed section. Group all X fields and all Y fields with explanations distinguishing coordinates from gutter widths. A 2x2 grid displays X1/X2 and Y1/Y2; field counts follow the actual grid.
+- [x] Retain calculated defaults, direct editing and reset; preserve settings when switching tabs. English and Turkish labels are included.
+- [x] Production build and browser checks pass: all five panels, keyboard navigation, four coordinates on 2x2, and 390px viewport with no horizontal overflow. No backend change.
+
+
+## Import normalization and annotation warnings — engine 0.2.4
+
+- [x] Normalize reversed MediaBox/CropBox/TrimBox/BleedBox coordinates for inspection and in-memory composition. Preserve uploaded bytes, artwork scale and detailed before/after box records. Reject nonfinite, zero-area and genuinely out-of-media trim; errors identify the page.
+- [x] Accept annotations and static form widgets. Report counts, annotation types, affected PDF page ranges and top-level field counts. Explicitly warn that annotations are omitted, not flattened, so visible comments/highlights/form values may disappear.
+- [x] Continue rejecting executable PDF actions, XFA, attachments and external-file references.
+- [x] Show EN/TR import warnings prominently near the preview as well as in inspection details; persist details in project inspection.
+- [x] 91 regression tests and 6 new normalization/annotation tests pass; frontend production build passes.
+- [x] Both user samples pass isolated upload inspection and full composition. First: 145 input pages, 144 normalized pages, 146 output sides including odd-page padding. Second: 183 input pages, 451 Link annotations on 93 pages, 184 output sides including padding. Representative rendered outputs visually checked. Source PDFs unchanged.
+
+
+## Original PDF download in step 01
+
+- [x] Add Download original PDF under the uploaded interior in tab 01, using the existing authenticated source download endpoint and original filename. Include Turkish translation; hide the link until a project exists.
+
+
+- [x] New-project print-mark defaults: Centre cross and Draw marks without reserving space ON; Crop marks and Registration crosses OFF. Existing saved settings and legacy fallback behavior preserved.
+
+## Standard saddle stitch and generation UI - engine 0.2.5
+
+- [x] Preserve standard booklet ordering (24/1 front, 2/23 back), with verified physical front/back pairings for both duplex flips.
+- [x] Support manual 1x2 upright or 2x1 rotated saddle layouts; keep two pages per face and zero gutter at the fold. Correct fold bleed clipping and crop marks for rotated layouts.
+- [x] Remove Pages per side and automatic grid selection from the editor. Use manual Rows/Columns; retain legacy API behavior for older jobs.
+- [x] Add a full-page generation spinner with queue/progress feedback, cancellation and blocked background controls.
+- [x] Replace the separate risky-export button with an explicit warning label. The normal Generate imposition button handles supported geometry overrides; hard validation errors remain blocked.
+- [x] Include English/Turkish copy. Production build, 97 existing tests and 6 new saddle tests pass. Browser verified stacked saddle generation, overlay completion and warning-label export through the normal Generate button.
+
+## Compact top bar and upload progress
+
+- [x] Remove the page-heading promotional block and move New project into the responsive top bar.
+- [x] Extend the full-page progress overlay to PDF uploads, including transfer progress and server inspection/opening. Keep background controls blocked until the upload/open sequence finishes; dismiss on failure and show the error.
+- [x] Include Turkish translations. TypeScript/Vite production build passed; browser verified uploading from New project, the upload dialog, and transition to the newly uploaded sample book.
+
+## PDF preview loading feedback
+
+- [x] Show a preview-area spinner while a saved export downloads after reload or export selection; show a rendering spinner until the page canvas is ready, including page/zoom changes. Clear loading on success or failure and retain existing error messages.
+- [x] English/Turkish labels included. TypeScript/Vite build passed; browser confirmed the saved preview renders after reload without console errors (the small local PDF loaded too quickly to capture its download spinner).
+
+## Named settings templates and compact workspace
+
+- [x] Sidebar starts with YOUR PROJECTS beneath the logo; remove PRINT WORKSPACE, Book imposition count, Print setup navigation, retention message and upload plus. Keep uploads exclusively in the top-bar New project flow; step 01 displays file details/download only.
+- [x] Set editor-card horizontal margins and topbar bottom margin to 8px, including mobile.
+- [x] Add Save as template with a user-supplied name and settings overview. Store independent snapshots in private SQLite; templates survive reloads, new sessions and source-project deletion. Enforce authentication, CSRF, validated settings, unique names and a 200-template cap.
+- [x] New project opens an accessible native dialog with Default settings or a saved template, brief summary and expandable details, followed by Choose PDF. Preserve selection when the file chooser is cancelled. Upload inspection and progress remain active.
+- [x] Apply selected template on the server as part of project creation; retain exact template dimensions/page selections and show normal validation mismatches. Auto bleed reads the new PDF. Do not reuse per-export validation overrides.
+- [x] EN/TR labels, production build and all 105 backend tests passed. Browser verified save/list/upload through PHP with the selected template, 8px spacing, mobile dialog and Turkish labels.

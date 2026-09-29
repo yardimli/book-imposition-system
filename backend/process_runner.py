@@ -20,7 +20,7 @@ def run_pdf_task(mode,argument,timeout=90):
             stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=timeout,check=False,**flags)
     except subprocess.TimeoutExpired as exc:
         raise ValueError('PDF processing exceeded the time limit. Try a smaller or simplified PDF.') from exc
-    if len(result.stdout)>65536:raise ValueError('PDF processing returned an invalid response.')
+    if len(result.stdout)>8*1024*1024:raise ValueError('PDF processing returned an invalid response.')
     try:data=json.loads(result.stdout)
     except (ValueError,UnicodeDecodeError):raise ValueError('PDF processing stopped. The file may exceed the memory or complexity limit.')
     if result.returncode or not data.get('ok'):raise ValueError(data.get('detail','PDF processing failed.'))

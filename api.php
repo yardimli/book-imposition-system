@@ -13,7 +13,7 @@ if (!is_string($path) || !preg_match('~^/api/[a-zA-Z0-9/_-]+$~D', $path)) fail_j
 $method = $_SERVER['REQUEST_METHOD'];
 if (!in_array($method, ['GET','HEAD','POST','PUT','DELETE'], true)) fail_json(405, 'Method not allowed.');
 $query = [];
-foreach (['filename','inline'] as $key) {
+foreach (['filename','inline','template_id'] as $key) {
     if (isset($_GET[$key])) {
         if (!is_string($_GET[$key]) || strlen($_GET[$key]) > 1024) fail_json(400, 'Invalid query.');
         $query[$key] = $_GET[$key];

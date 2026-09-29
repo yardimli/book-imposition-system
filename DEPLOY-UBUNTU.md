@@ -1,4 +1,4 @@
-# Ubuntu deployment and server-side builds
+# BookCoverZone Imposition Service — Ubuntu deployment and server-side builds
 
 Public URL: https://thelastparagraph.com/book-imposition-system/
 
@@ -16,9 +16,9 @@ Use Python 3.12 or newer and Node.js 24 LTS (minimum Node 22.13 for current PDF.
 
 ```bash
 sudo apt update
-sudo apt install python3-venv php-curl
+sudo apt install curl ca-certificates php-curl fonts-dejavu-core
 sudo a2enmod headers
-sudo useradd --system --home /var/lib/folio --shell /usr/sbin/nologin folio
+id folio >/dev/null 2>&1 || sudo useradd --system --home /var/lib/folio --shell /usr/sbin/nologin folio
 sudo install -d -o folio -g folio -m 0700 /var/lib/folio
 sudo install -d -o "$(id -un)" -g folio -m 0755 /opt/folio
 sudo install -d -o "$(id -un)" -g www-data -m 0755 /var/www/thelastparagraph/book-imposition-system
@@ -28,17 +28,31 @@ Create the account/directories only on first installation; preserve existing dat
 
 ```bash
 cd /opt/folio
-python3 -m venv .venv
-.venv/bin/python -m pip install --upgrade pip
-.venv/bin/python -m pip install -r requirements.txt
-python3 scripts/configure-auth.py --origin https://thelastparagraph.com
+umask 022
+mkdir -p .tools .python
+curl -LsSf https://astral.sh/uv/install.sh -o /tmp/folio-uv-install.sh
+env UV_INSTALL_DIR=/opt/folio/.tools UV_NO_MODIFY_PATH=1 sh /tmp/folio-uv-install.sh
+export UV_PYTHON_INSTALL_DIR=/opt/folio/.python
+.tools/uv python install 3.12
+.tools/uv venv --python 3.12 --seed .venv
+.venv/bin/python -m pip install -r requirements-lock.txt
+.venv/bin/python scripts/configure-auth.py --origin https://thelastparagraph.com
 sudo chown "$(id -un):folio" /opt/folio/.env
 sudo chmod 0640 /opt/folio/.env
 ```
 
+These Python setup commands are for a **new installation**. On an existing working server follow [UPGRADE-v0.2.md](UPGRADE-v0.2.md) instead; keep its `.venv` and `.python`. Run uv, pip and npm as the deployment account, never through sudo. The private runtime path avoids both the Ubuntu 22.04 mixed-package Python problem and an interpreter hidden under `/root`. Confirm service access with:
+
+```bash
+sudo -u folio /opt/folio/.venv/bin/python -c "import fastapi, uvicorn, pikepdf, dotenv, reportlab; print('Service access OK')"
+```
+
+The uv directory overrides are documented in [installer options](https://docs.astral.sh/uv/configuration/installer/) and [Python storage](https://docs.astral.sh/uv/reference/storage/). Do not replace Ubuntu's system Python or loosen `/root` permissions. If `/opt/folio` is currently root-owned, repair deployment ownership deliberately before these steps; keep `.env` restricted to deployment user and `folio` group.
+
 The setup script creates random credentials and never overwrites an existing `.env`. Open `/opt/folio/.env` with your editor to retrieve or change the password. It contains:
 
 ```dotenv
+FOLIO_USERNAME='admin'
 FOLIO_PASSWORD='your-private-password-at-least-12-characters'
 FOLIO_SESSION_SECRET='a-separate-random-secret-at-least-32-characters'
 FOLIO_ORIGIN='https://thelastparagraph.com'
@@ -131,3 +145,7 @@ See SECURITY.md for known boundaries. The actual Ubuntu server has not been acce
 ## Login username
 
 Set `FOLIO_USERNAME=admin` in the private `.env` file. If omitted, the server defaults to `admin`. The login form starts with `admin`; enter your configured username if changed. Usernames are case-sensitive and limited to 64 characters. Restart the API after editing credentials. Changing the username also invalidates existing sessions. This remains a single shared account.
+
+## v0.2 calibration fonts
+
+Install `fonts-dejavu-core` for embedded Unicode English/Turkish calibration labels. An administrator may instead set `FOLIO_FONT_FILE` in the private `.env` to an absolute, service-readable TrueType font path. Restart the API after changing it. This does not alter source-book fonts or colors. The display name is BookCoverZone Imposition Service; service IDs, paths and FOLIO_* variables deliberately remain compatible.

@@ -3,7 +3,7 @@ DirectoryIndex index.html
 <FilesMatch "^\.">
   Require all denied
 </FilesMatch>
-<FilesMatch "^(.*\.md|requirements.*\.txt|package.*\.json|tsconfig\.json|vite\.config\.js|.*\.sqlite3|.*\.log|.*\.bak|.*\.service)$">
+<FilesMatch "^(.*\.md|requirements.*\.txt|package.*\.json|tsconfig\.json|vite\.config\.js|.*\.sqlite3|.*\.log|.*\.bak|.*\.zip|.*\.tar(?:\.gz)?|.*\.service)$">
   Require all denied
 </FilesMatch>
 RewriteEngine On

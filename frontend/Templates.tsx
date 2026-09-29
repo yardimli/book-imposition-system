@@ -1,0 +1,73 @@
+import React, {useEffect,useRef,useState} from 'react';
+import {LoaderCircle,X} from 'lucide-react';
+import {t} from './i18n';
+import type {Settings} from './main';
+
+type Template={id:string;name:string;settings:Settings};
+const workflows={sequential:'Sequential Cut & Stack',multi_up:'Multi-Up Cut & Stack',saddle:'Saddle Stitch',repeat:'Duplex Step & Repeat'};
+function Summary({s,defaults=false}:{s:Settings;defaults?:boolean}) {
+ const enabled=(v:boolean)=>t(v?'On':'Off');
+ const rows:[string,string][]=[
+  ['Workflow',t(workflows[s.workflow])],
+  ['Book trim',defaults?t('Read from uploaded PDF'):`${s.trim_w} × ${s.trim_h} mm`],
+  ['Print sheet',`${s.sheet_w} × ${s.sheet_h} mm`],
+  ['Grid',`${s.rows} × ${s.cols} · ${t(s.orientation==='rotated'?'Rotated · 90°':s.orientation==='upright'?'Upright · 0°':'Automatic')}`],
+  ['Duplex flip',t(s.flip==='long'?'Long edge':'Short edge')],
+  ['Sheet margin',`${s.margin} mm`],
+  ['Gutters X / Y',`${s.gutter_x??s.gutter} / ${s.gutter_y??s.gutter} mm`],
+  ['Bleed source',t(s.bleed_mode==='auto'?'Detect from PDF':'Set manually')],
+  ['Paper stock',t(s.stock==='cream'?'Cream':'White')],
+  ['Copies',String(s.copies)],
+ ];
+ const marks=[['Crop marks',s.crop_marks],['Registration crosses',s.crosses],['Centre cross',s.center_cross],['Draw marks without reserving space',s.marks_no_layout]] as const;
+ return <div className="template-summary"><dl>{rows.map(([label,value])=><div key={label}><dt>{t(label)}</dt><dd>{value}</dd></div>)}</dl>
+  <details><summary>{t('More settings')}</summary><dl>
+   {marks.map(([label,value])=><div key={label}><dt>{t(label)}</dt><dd>{enabled(value)}</dd></div>)}
+   <div><dt>{t('Per-edge bleed')}</dt><dd>{enabled(s.edge_bleed)}</dd></div>
+   {s.edge_bleed ? (['top','bottom','inside','outside'] as const).map(edge=><div key={edge}><dt>{t({top:'Top',bottom:'Bottom',inside:'Inside',outside:'Outside'}[edge])}</dt><dd>{!s[`use_${edge}`]?t('Off'):s.bleed_mode==='auto'?t('Detect from PDF'):`${s[`bleed_${edge}`]} mm`}</dd></div>):<div><dt>{t('Bleed on all edges')}</dt><dd>{s.bleed_mode==='auto'?t('Detect from PDF'):`${s.bleed} mm`}</dd></div>}
+   <div><dt>{t('Column positions · X')}</dt><dd>{s.column_x?.join(', ')||t('Calculated')}</dd></div>
+   <div><dt>{t('Row positions · Y')}</dt><dd>{s.row_y?.join(', ')||t('Calculated')}</dd></div>
+   <div><dt>{t('Back-side alignment')}</dt><dd>{s.offset_x} / {s.offset_y} mm</dd></div>
+   <div><dt>{t('Book binding side')}</dt><dd>{t(s.binding==='left'?'Left':'Right')}</dd></div>
+   <div><dt>{t('First page is recto')}</dt><dd>{enabled(s.first_recto)}</dd></div>
+   <div><dt>{t('Sheets per batch')}</dt><dd>{s.batch_sheets}</dd></div>
+   {s.workflow==='saddle'&&<div><dt>{t('Pages per signature (0 = whole book)')}</dt><dd>{s.signature_pages}</dd></div>}
+   {s.workflow==='repeat'&&<><div><dt>{t('Front source page')}</dt><dd>{s.repeat_page}</dd></div><div><dt>{t('Back source page')}</dt><dd>{s.repeat_back_page}</dd></div></>}
+   <div><dt>{t('Output')}</dt><dd>{s.output==='standard'?t('Original color PDF'):s.output==='pdfx1a'?'PDF/X-1a':'PDF/X-3'}</dd></div>
+  </dl></details>
+ </div>;
+}
+
+export function TemplateDialog({mode,settings,defaultSettings,initialName,list,save,onClose,onSaved,onChoose}:{
+ mode:'new'|'save';settings:Settings;defaultSettings:Settings;initialName:string;
+ list:()=>Promise<Template[]>;save:(name:string,settings:Settings)=>Promise<unknown>;
+ onClose:()=>void;onSaved:()=>void;onChoose:(id:string)=>void;
+}) {
+ const dialog=useRef<HTMLDialogElement>(null);
+ const [templates,setTemplates]=useState<Template[]>([]),[selected,setSelected]=useState('');
+ const [name,setName]=useState(initialName),[loading,setLoading]=useState(mode==='new'),[saving,setSaving]=useState(false),[error,setError]=useState('');
+ const [retry,setRetry]=useState(0);
+ useEffect(()=>{const el=dialog.current!;const prior=document.activeElement as HTMLElement|null;el.showModal();return()=>{el.close();prior?.focus();};},[]);
+ useEffect(()=>{if(mode!=='new')return;let active=true;setLoading(true);setError('');list().then(v=>{if(active)setTemplates(v);}).catch(e=>{if(active)setError(e.message);}).finally(()=>{if(active)setLoading(false);});return()=>{active=false;};},[mode,retry]);
+ const chosen=templates.find(v=>v.id===selected);
+ return <dialog ref={dialog} className="template-dialog" aria-labelledby="template-title" onCancel={e=>{e.preventDefault();if(!saving)onClose();}}>
+  <button className="modal-close icon-button" aria-label={t('Close')} disabled={saving} onClick={onClose}><X size={20}/></button>
+  <h2 id="template-title">{t(mode==='new'?'New project':'Save as template')}</h2>
+  <p>{t(mode==='new'?'Choose a settings template, then select your book PDF.':'Save the current book settings as a reusable named template.')}</p>
+  {mode==='new'?<>
+   {loading?<div className="template-loading" role="status"><LoaderCircle className="animate-spin" size={22}/>{t('Loading templates…')}</div>:<>
+    <label className="field"><span>{t('Settings template')}</span><select value={selected} onChange={e=>setSelected(e.target.value)} autoFocus><option value="">{t('Default settings · detect book trim')}</option>{templates.map(v=><option key={v.id} value={v.id}>{v.name}</option>)}</select></label>
+    <Summary s={chosen?.settings||defaultSettings} defaults={!chosen}/>
+    <p className="template-note">{t('Templates keep their trim size and page selections. Each new PDF is inspected; mismatches remain visible for review. Automatic bleed is detected from the new file. Validation overrides are not reused.')}</p>
+   </>}
+   {error&&<div role="alert" className="template-error">{t(error)} <button className="text-link" onClick={()=>setRetry(v=>v+1)}>{t('Retry')}</button></div>}
+   <div className="template-actions"><button className="button secondary" onClick={onClose}>{t('Cancel')}</button><button className="button primary" disabled={loading||!!error} onClick={()=>onChoose(selected)}>{t('Choose PDF')}</button></div>
+  </>:<form onSubmit={async e=>{e.preventDefault();setSaving(true);setError('');try{await save(name.trim(),settings);onSaved();}catch(e){setError((e as Error).message);}finally{setSaving(false);}}}>
+   <label className="field"><span>{t('Template name')}</span><input value={name} onChange={e=>setName(e.target.value)} autoFocus required maxLength={160} disabled={saving}/></label>
+   <Summary s={settings}/>
+   {error&&<p className="template-error" role="alert">{t(error)}</p>}
+   <div className="template-actions"><button type="button" className="button secondary" onClick={onClose} disabled={saving}>{t('Cancel')}</button><button className="button primary" disabled={saving||!name.trim()}>{saving&&<LoaderCircle className="animate-spin" size={16}/>} {t(saving?'Saving…':'Save template')}</button></div>
+  </form>}
+ </dialog>;
+}
+

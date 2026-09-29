@@ -27,7 +27,7 @@ async def lifespan(app):
     app.state.upload_lock=asyncio.Lock()
     yield
 
-app=FastAPI(title='Folio Imposition',version=VERSION,lifespan=lifespan,docs_url=None,redoc_url=None,openapi_url=None)
+app=FastAPI(title='BookCoverZone Imposition Service',version=VERSION,lifespan=lifespan,docs_url=None,redoc_url=None,openapi_url=None)
 app.include_router(auth.router)
 
 @app.middleware('http')
@@ -86,13 +86,45 @@ def get_job(id):
 @app.get('/api/health')
 def health(): return dict(status='ok',version=VERSION,pdfx_available=False,controller='Fiery',retention='until-project-deletion')
 
+class TemplateCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=160)
+    settings: Settings
+
+@app.get('/api/templates')
+def templates():
+    with store.connect() as db:
+        return [store.decode(r) for r in db.execute('SELECT id,name,created,settings FROM templates ORDER BY created DESC')]
+
+@app.post('/api/templates',status_code=201)
+def create_template(value:TemplateCreate):
+    name=value.name.strip()
+    if not name or any(ord(c)<32 for c in name):raise HTTPException(422,'Enter a template name without control characters.')
+    settings=value.settings.model_copy(update={'override_layout':False})
+    id=uuid.uuid4().hex;created=store.now()
+    with store.connect() as db:
+        db.execute('BEGIN IMMEDIATE')
+        if db.execute('SELECT 1 FROM templates WHERE name_key=?',(name.casefold(),)).fetchone():
+            raise HTTPException(409,'A template with this name already exists. Choose another name.')
+        if db.execute('SELECT COUNT(*) FROM templates').fetchone()[0]>=200:
+            raise HTTPException(409,'Template limit reached.')
+        db.execute('INSERT INTO templates VALUES (?,?,?,?,?)',(id,name,name.casefold(),created,settings.model_dump_json()))
+    return dict(id=id,name=name,created=created,settings=settings.model_dump())
+
+def template_settings(id):
+    if not re.fullmatch(r'[a-f0-9]{32}',id):raise HTTPException(404,'Template not found.')
+    with store.connect() as db:
+        row=db.execute('SELECT settings FROM templates WHERE id=?',(id,)).fetchone()
+    if not row:raise HTTPException(404,'Template not found.')
+    return Settings.model_validate_json(row['settings']).model_copy(update={'override_layout':False}).model_dump()
+
 @app.get('/api/projects')
 def projects():
     with store.connect() as db:
         return [store.decode(r) for r in db.execute('SELECT * FROM projects ORDER BY updated DESC')]
 
 @app.post('/api/projects',status_code=201)
-async def upload(request:Request,filename:str='interior.pdf'):
+async def upload(request:Request,filename:str='interior.pdf',template_id:str|None=None):
+    preset=template_settings(template_id) if template_id else None
     if len(filename)>255 or any(ord(c)<32 for c in filename):raise HTTPException(422,'Invalid filename.')
     if not filename.lower().endswith('.pdf'): raise HTTPException(422,'Choose a PDF file.')
     if shutil.disk_usage(store.DATA).free<1024**3: raise HTTPException(507,'Less than 1 GB of free storage remains. Free space before uploading.')
@@ -114,7 +146,8 @@ async def upload(request:Request,filename:str='interior.pdf'):
         with source.open('rb') as f:
             if b'%PDF-' not in f.read(1024): raise ValueError('This file is not a PDF.')
         info=await run_in_threadpool(run_pdf_task,'inspect',source)
-        settings=Settings(trim_w=info['trim_w'],trim_h=info['trim_h']).model_dump()
+        settings=Settings(schema_version=2,grid_mode='manual',marks_no_layout=True,center_cross=True,crop_marks=False,crosses=False,edge_bleed=True,repeat_back_page=min(2,info['page_count']),trim_w=info['trim_w'],trim_h=info['trim_h']).model_dump()
+        if preset is not None:settings=preset
         name=Path(filename.replace('\\','/')).name[:160]
         with store.connect() as db:
             db.execute('INSERT INTO projects VALUES (?,?,?,?,?,?,?)',(id,Path(name).stem,name,store.now(),store.now(),json.dumps(info),json.dumps(settings)))
@@ -125,7 +158,10 @@ async def upload(request:Request,filename:str='interior.pdf'):
     return get_project(id)
 
 @app.get('/api/projects/{id}')
-def read_project(id:str): return get_project(id)
+def read_project(id:str):
+    p=get_project(id)
+    inspection_for(p)
+    return p
 
 class ProjectUpdate(BaseModel):
     name:str=Field(min_length=1,max_length=160)
@@ -154,14 +190,24 @@ def delete_project(id:str):
         db.execute('DELETE FROM projects WHERE id=?',(id,))
     return {'deleted':True}
 
+def inspection_for(p):
+    if 'edge_pages' not in p['inspection']:
+        info=run_pdf_task('inspect',store.DATA/p['id']/'source.pdf')
+        with store.connect() as db:db.execute('UPDATE projects SET inspection=? WHERE id=?',(json.dumps(info),p['id']))
+        p['inspection']=info
+    return p['inspection']
+
 @app.post('/api/projects/{id}/layout')
-def layout(id:str,s:Settings): return recommend(get_project(id)['inspection'],s)
+def layout(id:str,s:Settings): return recommend(inspection_for(get_project(id)),s)
 
 @app.post('/api/projects/{id}/jobs',status_code=202)
 def generate(id:str,s:Settings):
     p=get_project(id)
     if s.output!='standard': raise HTTPException(422,'PDF/X conversion and independent validation are not configured. Choose Original color PDF.')
-    plan=make_plan(p['inspection'],s)
+    plan=make_plan(inspection_for(p),s)
+    from .filenames import imposed_filename
+    plan['download_filename']=imposed_filename(p['name'])
+    plan['book_name']=p['name']
     if shutil.disk_usage(store.DATA).free<1024**3: raise HTTPException(507,'Less than 1 GB of free storage remains.')
     with store.connect() as db:
         db.execute('BEGIN IMMEDIATE')
@@ -215,7 +261,7 @@ def calibration(id:str):
 def output(id:str,inline:bool=False):
     j=get_job(id)
     if j['status']!='complete': raise HTTPException(409,'Export is not complete.')
-    s=j['settings']; filename=f"interior-{s['sheet_w']:g}x{s['sheet_h']:g}mm-{id[:8]}.pdf"
+    s=j['settings']; filename=j['plan'].get('download_filename') or f"interior-{s['sheet_w']:g}x{s['sheet_h']:g}mm-{id[:8]}.pdf"
     return FileResponse(store.DATA/j['project_id']/f'{id}.pdf',media_type='application/pdf',filename=filename,content_disposition_type='inline' if inline else 'attachment')
 
 @app.get('/api/jobs/{id}/manifest')

@@ -39,3 +39,35 @@ def test_invalid_upload_cleanup(tmp_path,monkeypatch):
         assert client.post('/api/projects?filename=bad.pdf',content=b'not pdf').status_code==422
         assert client.get('/api/projects').json()==[]
         assert len([v for v in store.DATA.iterdir() if v.is_dir()])==0
+
+def test_v2_snapshots_and_legacy_downloads(tmp_path,monkeypatch):
+    from urllib.parse import unquote
+    monkeypatch.setattr(store,'DATA',tmp_path/'private')
+    source=fixture_pdf(tmp_path/'interior.pdf',n=9)
+    with TestClient(app) as client:
+        sign_in(client)
+        p=client.post('/api/projects?filename=interior.pdf',content=source.read_bytes(),headers={'Content-Type':'application/pdf'}).json()
+        id=p['id'];s={**p['settings'],'sheet_w':300,'sheet_h':450,'grid_mode':'manual','rows':2,'cols':2,'crop_marks':False,'crosses':False}
+        assert s['schema_version']==2
+        client.put(f'/api/projects/{id}',json={'name':'Türkçe Kitap','settings':s}).raise_for_status()
+        jobs=[]
+        for workflow in ('sequential','multi_up','saddle','repeat'):
+            r=client.post(f'/api/projects/{id}/jobs',json={**s,'workflow':workflow,'copies':4 if workflow=='multi_up' else 1})
+            assert r.status_code==202,r.text
+            assert worker.run_once()
+            j=client.get('/api/jobs/'+r.json()['id']).json();assert j['status']=='complete',j
+            jobs.append(j)
+            f=client.get('/api/jobs/'+j['id']+'/file')
+            assert 'Türkçe Kitap_BookCoverZone_IMPOSITION.pdf' in unquote(f.headers['content-disposition'])
+        client.put(f'/api/projects/{id}',json={'name':'Renamed','settings':s}).raise_for_status()
+        old=client.get('/api/jobs/'+jobs[0]['id']+'/file')
+        assert 'Türkçe Kitap_BookCoverZone_IMPOSITION.pdf' in unquote(old.headers['content-disposition'])
+        assert jobs[0]['manifest']['download_filename']=='Türkçe Kitap_BookCoverZone_IMPOSITION.pdf'
+        # Old raw settings and old export naming remain supported without source changes.
+        legacy={k:v for k,v in s.items() if k not in ('schema_version',)}
+        with store.connect() as db:
+            db.execute('UPDATE projects SET settings=? WHERE id=?',(json.dumps(legacy),id))
+            plan={k:v for k,v in jobs[0]['plan'].items() if k!='download_filename'}
+            db.execute('UPDATE jobs SET plan=? WHERE id=?',(json.dumps(plan),jobs[0]['id']))
+        assert client.get(f'/api/projects/{id}').status_code==200
+        assert 'interior-' in client.get('/api/jobs/'+jobs[0]['id']+'/file').headers['content-disposition']

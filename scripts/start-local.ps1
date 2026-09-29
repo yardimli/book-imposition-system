@@ -21,5 +21,5 @@ if (Test-NetConnection -ComputerName 127.0.0.1 -Port 8765 -InformationLevel Quie
 $api = Start-Process -FilePath $pythonExe -ArgumentList '-m uvicorn backend.app:app --host 127.0.0.1 --port 8765 --no-proxy-headers' -WorkingDirectory $projectRoot -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $DataDirectory 'api.log') -RedirectStandardError (Join-Path $DataDirectory 'api-error.log')
 $worker = Start-Process -FilePath $pythonExe -ArgumentList '-m backend.worker' -WorkingDirectory $projectRoot -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $DataDirectory 'worker.log') -RedirectStandardError (Join-Path $DataDirectory 'worker-error.log')
 @{api=$api.Id;worker=$worker.Id;data=$DataDirectory} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $DataDirectory 'processes.json')
-Write-Output "Folio started. Private data: $DataDirectory"
+Write-Output "BookCoverZone Imposition Service started. Private data: $DataDirectory"
 Write-Output 'Open http://localhost/book-imposition-system/'

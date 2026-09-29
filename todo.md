@@ -140,3 +140,100 @@ Prepared 2026-09-28. See [todo-v0.2.md](todo-v0.2.md) for the complete planning 
 - [ ] Versioned settings, migration, workflow tests and physical Fiery acceptance.
 
 Existing unimplemented features remain pending; this plan does not claim PDF/X certification.
+
+## v0.2 implementation — 2026-09-28
+
+- [x] Implement the approved four-workflow release, explicit grid, per-edge bleed, centre cross, English/Turkish help/UI and BookCoverZone naming.
+- [x] Preserve historical projects/exports; complete 72 automated tests and local Apache/PHP end-to-end verification.
+- [x] Provide existing-server upgrade steps in UPGRADE-v0.2.md.
+- [ ] Deploy/verify on Ubuntu and physically approve numbered Fiery proofs.
+
+See todo-v0.2.md for the current detailed completion checklist and retained production limitations.
+
+
+## Optional mark spacing and explicit layout override — engine 0.2.2
+
+- [x] Add a fourth EN/TR print-mark switch: **Draw marks without reserving space**. Default off; enabled for v0.2 projects.
+- [x] When enabled, crop marks and registration crosses reserve zero space; the same grid and positions are used as without marks. Centre cross remains fixed at sheet centre. Explicit sheet clipping draws only in-sheet portions, without enlarging the PDF.
+- [x] Add **Export anyway — high risk of unusable or unexpected results** for trim mismatch, missing bleed, grid-fit and stale layout-choice failures.
+- [x] Keep override per export, store it with immutable settings/plan and warnings, show high-risk status and print instructions in both languages. Restoring settings does not silently enable future overrides.
+- [x] Forced layout keeps requested sheet dimensions and manual grid; content can overlap or clip. Missing bleed is clamped to available source; artwork is never scaled or invented. Auto mode falls back to at least one cell only when no valid fit exists.
+- [x] Preserve PDF parsing, source-page bounds, signature constraints, resource limits, authentication and PDF/X restrictions.
+- [x] Regression suite: original 76 tests pass; 8 new mark/override tests pass, including actual PDF dimensions, API/worker completion, snapshots and mandatory guards. Production frontend build passes.
+- [x] Local Apache browser: tight 2×2 restored by toggle, forced PDF completed with visible warning, normal QA settings restored without carrying override forward.
+- [ ] Deploy to Ubuntu and perform physical Fiery proof (not performed locally).
+
+
+## Preview zoom and full-resolution opening
+
+- [x] Add Normal and Fit width preview sizes; preserve the existing Normal appearance and fill the preview-stage content width in Fit width mode, including wide screens.
+- [x] Re-render PDF.js canvases at their displayed width; keep front/back overlay aligned and preserve exported dimensions.
+- [x] Open the original vector PDF in a new tab at the current sheet/side and 100% viewer zoom. Overlay opens the front page, explained in the link tooltip; overlay remains in the app.
+- [x] Add English/Turkish labels, responsive controls, keyboard-accessible selected states and disabled full-resolution action before a generated PDF is available.
+- [x] Production build passes; browser verified 300-to-540 px expansion, page-4 targeting for sheet-2 back, and new-tab creation without console errors. Native PDF display depends on browser PDF-viewer support.
+
+
+## Separate X/Y gutters and editable trim origins — engine 0.2.3
+
+- [x] Independent horizontal and vertical gutters; old projects fall back to the previous gutter on both axes.
+- [x] Show calculated centred column-X and row-Y positions; edit coordinates to lock the current grid/orientation. Reset restores automatic centring. Changing gutters, grid count/mode or orientation resets custom positions.
+- [x] Coordinates use front-sheet bottom-left origin. Row 1 is the bottom row. Back placements and crop/registration marks reflect custom positions for duplex; centre cross stays at physical sheet centre.
+- [x] Validate counts, ordering, overlap and physical fit; preserve explicit high-risk geometric override. Saddle stitch retains its fixed fold geometry.
+- [x] Save editable positions and X/Y gutters with projects and immutable export settings; translate controls/help to Turkish.
+- [x] Exact zero-bleed examples: 135x195 on 410x285 rotated, X gutter 10/Y gutter 2 gives X=[5,210], Y=[6.5,143.5]; 135x210 on 440x285 rotated, X gutter 10/Y gutter 5 gives X=[5,225], Y=[5,145]. These positions do not reproduce Preps mixed per-row rotation, which is outside this change.
+- [x] 84 regression tests and 7 new tests pass; new tests cover both examples, mirrored duplex marks, backward compatibility, override checks and PDF placement. Browser tested calculated positions and a custom-position export.
+
+
+## Numbered settings tabs and visible coordinate fields
+
+- [x] Replace the long settings form with accessible tabs: 01 Interior, 02 Paper, 03 Bleed & marks, 04 Layout, 05 Output. Keep Exports separate and show only the active settings panel. Support arrow keys, Home and End.
+- [x] Show column/row coordinates directly in tab 04 instead of hiding them in a collapsed section. Group all X fields and all Y fields with explanations distinguishing coordinates from gutter widths. A 2x2 grid displays X1/X2 and Y1/Y2; field counts follow the actual grid.
+- [x] Retain calculated defaults, direct editing and reset; preserve settings when switching tabs. English and Turkish labels are included.
+- [x] Production build and browser checks pass: all five panels, keyboard navigation, four coordinates on 2x2, and 390px viewport with no horizontal overflow. No backend change.
+
+
+## Import normalization and annotation warnings — engine 0.2.4
+
+- [x] Normalize reversed MediaBox/CropBox/TrimBox/BleedBox coordinates for inspection and in-memory composition. Preserve uploaded bytes, artwork scale and detailed before/after box records. Reject nonfinite, zero-area and genuinely out-of-media trim; errors identify the page.
+- [x] Accept annotations and static form widgets. Report counts, annotation types, affected PDF page ranges and top-level field counts. Explicitly warn that annotations are omitted, not flattened, so visible comments/highlights/form values may disappear.
+- [x] Continue rejecting executable PDF actions, XFA, attachments and external-file references.
+- [x] Show EN/TR import warnings prominently near the preview as well as in inspection details; persist details in project inspection.
+- [x] 91 regression tests and 6 new normalization/annotation tests pass; frontend production build passes.
+- [x] Both user samples pass isolated upload inspection and full composition. First: 145 input pages, 144 normalized pages, 146 output sides including odd-page padding. Second: 183 input pages, 451 Link annotations on 93 pages, 184 output sides including padding. Representative rendered outputs visually checked. Source PDFs unchanged.
+
+
+## Original PDF download in step 01
+
+- [x] Add Download original PDF under the uploaded interior in tab 01, using the existing authenticated source download endpoint and original filename. Include Turkish translation; hide the link until a project exists.
+
+
+- [x] New-project print-mark defaults: Centre cross and Draw marks without reserving space ON; Crop marks and Registration crosses OFF. Existing saved settings and legacy fallback behavior preserved.
+
+## Standard saddle stitch and generation UI - engine 0.2.5
+
+- [x] Preserve standard booklet ordering (24/1 front, 2/23 back), with verified physical front/back pairings for both duplex flips.
+- [x] Support manual 1x2 upright or 2x1 rotated saddle layouts; keep two pages per face and zero gutter at the fold. Correct fold bleed clipping and crop marks for rotated layouts.
+- [x] Remove Pages per side and automatic grid selection from the editor. Use manual Rows/Columns; retain legacy API behavior for older jobs.
+- [x] Add a full-page generation spinner with queue/progress feedback, cancellation and blocked background controls.
+- [x] Replace the separate risky-export button with an explicit warning label. The normal Generate imposition button handles supported geometry overrides; hard validation errors remain blocked.
+- [x] Include English/Turkish copy. Production build, 97 existing tests and 6 new saddle tests pass. Browser verified stacked saddle generation, overlay completion and warning-label export through the normal Generate button.
+
+## Compact top bar and upload progress
+
+- [x] Remove the page-heading promotional block and move New project into the responsive top bar.
+- [x] Extend the full-page progress overlay to PDF uploads, including transfer progress and server inspection/opening. Keep background controls blocked until the upload/open sequence finishes; dismiss on failure and show the error.
+- [x] Include Turkish translations. TypeScript/Vite production build passed; browser verified uploading from New project, the upload dialog, and transition to the newly uploaded sample book.
+
+## PDF preview loading feedback
+
+- [x] Show a preview-area spinner while a saved export downloads after reload or export selection; show a rendering spinner until the page canvas is ready, including page/zoom changes. Clear loading on success or failure and retain existing error messages.
+- [x] English/Turkish labels included. TypeScript/Vite build passed; browser confirmed the saved preview renders after reload without console errors (the small local PDF loaded too quickly to capture its download spinner).
+
+## Named settings templates and compact workspace
+
+- [x] Sidebar starts with YOUR PROJECTS beneath the logo; remove PRINT WORKSPACE, Book imposition count, Print setup navigation, retention message and upload plus. Keep uploads exclusively in the top-bar New project flow; step 01 displays file details/download only.
+- [x] Set editor-card horizontal margins and topbar bottom margin to 8px, including mobile.
+- [x] Add Save as template with a user-supplied name and settings overview. Store independent snapshots in private SQLite; templates survive reloads, new sessions and source-project deletion. Enforce authentication, CSRF, validated settings, unique names and a 200-template cap.
+- [x] New project opens an accessible native dialog with Default settings or a saved template, brief summary and expandable details, followed by Choose PDF. Preserve selection when the file chooser is cancelled. Upload inspection and progress remain active.
+- [x] Apply selected template on the server as part of project creation; retain exact template dimensions/page selections and show normal validation mismatches. Auto bleed reads the new PDF. Do not reuse per-export validation overrides.
+- [x] EN/TR labels, production build and all 105 backend tests passed. Browser verified save/list/upload through PHP with the selected template, 8px spacing, mobile dialog and Turkish labels.

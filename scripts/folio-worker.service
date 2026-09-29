@@ -1,5 +1,5 @@
 [Unit]
-Description=Folio PDF worker
+Description=BookCoverZone Imposition Service PDF worker
 After=network.target
 
 [Service]

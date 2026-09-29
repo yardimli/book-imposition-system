@@ -12,4 +12,4 @@ foreach ($serviceId in @($ids.api, $ids.worker)) {
         Stop-Process -Id $serviceId
     }
 }
-Write-Output 'Stopped the recorded Folio services. Projects remain saved.'
+Write-Output 'Stopped the recorded BookCoverZone services. Projects remain saved.'

@@ -23,6 +23,9 @@ def init():
     with connect() as db:
         db.execute('PRAGMA journal_mode=WAL')
         db.executescript('''
+        CREATE TABLE IF NOT EXISTS templates (
+            id TEXT PRIMARY KEY, name TEXT NOT NULL, name_key TEXT NOT NULL UNIQUE,
+            created TEXT NOT NULL, settings TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS projects (
             id TEXT PRIMARY KEY, name TEXT NOT NULL, filename TEXT NOT NULL,
             created TEXT NOT NULL, updated TEXT NOT NULL, inspection TEXT NOT NULL, settings TEXT NOT NULL);
