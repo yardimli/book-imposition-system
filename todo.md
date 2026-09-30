@@ -258,3 +258,6 @@ See todo-v0.2.md for the current detailed completion checklist and retained prod
 - [x] Add Interior (former 01), Output (former 05) and Exports dialogs in the editor heading. Exports button has a count badge; preserve download, manifest and restore-settings actions.
 - [x] Rename the view toggle to Preview / Setup. Without a loaded generated PDF, remain in Setup. After successful generation, open Preview when the PDF is ready. Preserve warnings and the generation/download footer in both views.
 - [x] Production build and browser checks pass: no old pane/preset, editable sidebar geometry, invalid-fit coordinate fields, checkboxes/help, all three dialogs, export count, generated-only Preview, empty-result fallback and mobile sizing. No backend changes.
+
+- [x] Fix Git deployment logo omission: root-anchor /assets/ ignore so frontend/assets/bookcoverzone-icon-128.png can be committed. Keep the unused large logo ignored. Verified the small logo is now visible to Git.
+

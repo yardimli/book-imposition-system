@@ -239,3 +239,9 @@ Pull the latest committed source in `/opt/folio`, then run `bash scripts/build-s
 For manual upload, changed files are `frontend/main.tsx`, `frontend/Distances.tsx`, `frontend/EditorDialog.tsx` (new), `frontend/i18n.tsx`, `frontend/style.css` and `frontend/tr.json`.
 
 Setup contains the technical diagram and editable right sidebar. Interior, Output and Exports are header dialogs. Preview requires a generated PDF; warnings and the footer remain present in both views. The size-preset dropdown is removed; enter trim and sheet dimensions manually or use a named template when creating a project.
+
+
+## Missing logo after Git clone
+
+The assets/ ignore rule previously excluded frontend/assets too. Commit the corrected .gitignore and frontend/assets/bookcoverzone-icon-128.png from the development machine, then push. On Ubuntu run git pull --ff-only followed by bash scripts/build-server.sh. No service restart required. The npm install-scripts warning is separate from the missing image error.
+

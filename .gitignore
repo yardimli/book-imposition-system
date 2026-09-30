@@ -1,7 +1,7 @@
 .venv/
 node_modules/
 dist/
-assets/
+/assets/
 __pycache__/
 .pytest_cache/
 *.pyc
@@ -10,3 +10,7 @@ __pycache__/
 .env.*
 !.env.example
 .folio-build.lock
+
+# Original large logo is not required by the app build.
+/frontend/assets/bookcoverzone-icon.png
+
