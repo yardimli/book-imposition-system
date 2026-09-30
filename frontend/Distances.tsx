@@ -36,9 +36,7 @@ export function Distances({projectId,settings,load,renderControls}:{projectId?:s
  const a=[X(m.a[0]),Y(m.a[1])],b=[X(m.b[0]),Y(m.b[1])],horizontal=m.a[1]===m.b[1];
  const font=Math.max(W,H)/45;
  const fmt=(v:number)=>Number(v.toFixed(2)).toLocaleString(s.language,{maximumFractionDigits:2});
- return <div className="distances-view" aria-busy={pending}>
-  <div className="distances-heading"><strong>{t('Setup')}</strong><span>{t('Front sheet · current settings')}</span>{pending&&<span role="status"><LoaderCircle className="animate-spin" size={15}/>{t('Updating distances…')}</span>}</div>
-  <p>{t('Edit a setting to update the drawing. Focus a dimension field to highlight its arrow.')}</p>
+ return <div className="distances-view" aria-busy={pending}>{pending&&<span className="sr-only" role="status">{t('Updating distances…')}</span>}
   {error && <p role="alert">{t(error)} {t("Showing the last calculated geometry.")}</p>}
   {!!g.validation_warnings?.length&&<div className="distance-warning" role="alert"><strong>{t('Diagnostic only — this layout has validation warnings.')}</strong>{g.validation_warnings.map((v,i)=><p key={i}>{t(v)}</p>)}</div>}
   <div className="distance-workbench">

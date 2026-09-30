@@ -261,3 +261,9 @@ See todo-v0.2.md for the current detailed completion checklist and retained prod
 
 - [x] Fix Git deployment logo omission: root-anchor /assets/ ignore so frontend/assets/bookcoverzone-icon-128.png can be committed. Keep the unused large logo ignored. Verified the small logo is now visible to Git.
 
+
+## Compact Setup controls
+
+- [x] Remove the preview toolbar, distances heading and introductory help paragraph.
+- [x] Put Setup labels, help buttons and controls on compact horizontal rows; remove decorative section headings and paper captions.
+- [x] Preserve settings, warnings and footer actions. Production build passed; browser verified removed elements and 32–34 px input rows.

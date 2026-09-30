@@ -245,3 +245,8 @@ Setup contains the technical diagram and editable right sidebar. Interior, Outpu
 
 The assets/ ignore rule previously excluded frontend/assets too. Commit the corrected .gitignore and frontend/assets/bookcoverzone-icon-128.png from the development machine, then push. On Ubuntu run git pull --ff-only followed by bash scripts/build-server.sh. No service restart required. The npm install-scripts warning is separate from the missing image error.
 
+
+## Compact Setup controls (frontend only)
+
+Changed source: frontend/main.tsx, frontend/Distances.tsx and frontend/style.css. After committing and pushing, run git pull --ff-only and bash scripts/build-server.sh in /opt/folio, then hard-refresh. No service restart or database migration required.
+
