@@ -1,3 +1,4 @@
+import {createPortal} from 'react-dom';
 import React,{createContext,useContext,useState,useEffect,useId,useRef,useLayoutEffect} from 'react';
 import translations from './tr.json';
 type Language='en'|'tr';
@@ -70,21 +71,20 @@ const tips:Record<string,[string,string]>={
 };
 export function Help({name,text}:{name:string;text?:string}){
  const {language}=useLocale();const [open,setOpen]=useState(false);const id=useId();
- const anchor=useRef<HTMLSpanElement>(null),bubble=useRef<HTMLSpanElement>(null);
- const [left,setLeft]=useState(0);
+ const anchor=useRef<HTMLSpanElement>(null),bubble=useRef<HTMLSpanElement>(null),timer=useRef<ReturnType<typeof setTimeout>|null>(null);
+ const [position,setPosition]=useState({left:0,top:0});
+ const show=()=>{if(timer.current)clearTimeout(timer.current);setOpen(true);};
+ const hide=()=>{if(timer.current)clearTimeout(timer.current);timer.current=setTimeout(()=>setOpen(false),120);};
+ useEffect(()=>()=>{if(timer.current)clearTimeout(timer.current);},[]);
  useLayoutEffect(()=>{
   if(!open)return;
-  const position=()=>{
-   if(!anchor.current||!bubble.current)return;
-   const x=anchor.current.getBoundingClientRect().left;
-   const width=bubble.current.getBoundingClientRect().width;
-   setLeft(Math.max(12-x,Math.min(0,document.documentElement.clientWidth-12-x-width)));
+  const update=()=>{if(!anchor.current||!bubble.current)return;const a=anchor.current.getBoundingClientRect(),b=bubble.current.getBoundingClientRect();
+   setPosition({left:Math.max(8,Math.min(a.left,document.documentElement.clientWidth-b.width-8)),top:a.bottom+b.height+8<window.innerHeight?a.bottom+6:Math.max(8,a.top-b.height-6)});
   };
-  position();window.addEventListener('resize',position);
-  return ()=>window.removeEventListener('resize',position);
- },[open,language]);
+  update();window.addEventListener('resize',update);window.addEventListener('scroll',update,true);
+  return()=>{window.removeEventListener('resize',update);window.removeEventListener('scroll',update,true);};
+ },[open,language,name,text]);
  const key=Object.keys(dictionary).find(k=>dictionary[k]===name)||name;
- const explanation=tips[key]?.[language==='tr'?1:0]||t(text||'Only use bleed already present in the source PDF.');
- return <span ref={anchor} className="help-wrap"><button type="button" className="option-help" aria-label={`${t(name)} — ${language==='tr'?'yardım':'help'}`} aria-expanded={open} aria-controls={id} onClick={e=>{e.preventDefault();setOpen(!open)}} onKeyDown={e=>{if(e.key==='Escape')setOpen(false)}}>?</button>{open&&<span ref={bubble} id={id} role="note" className="option-help-content" style={{left}}>{explanation}</span>}</span>
+ const explanation=tips[key]?.[language==='tr'?1:0]||t(text||'Adjust this setting for your print layout.');
+ return <span ref={anchor} className="help-wrap" onMouseEnter={show} onMouseLeave={hide}><button type="button" className="option-help" aria-label={`${t(name)} — ${language==='tr'?'yardım':'help'}`} aria-expanded={open} aria-describedby={open?id:undefined} onFocus={show} onBlur={hide} onClick={e=>{e.preventDefault();show();}} onKeyDown={e=>{if(e.key==='Escape'){if(timer.current)clearTimeout(timer.current);setOpen(false);}}}>?</button>{open&&createPortal(<span ref={bubble} id={id} role="tooltip" className="option-help-content floating-help" style={position} onMouseEnter={show} onMouseLeave={hide}>{explanation}</span>,anchor.current?.closest('dialog')||document.body)}</span>
 }
-

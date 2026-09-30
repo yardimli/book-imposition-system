@@ -400,5 +400,20 @@
   "Column": "Sütun",
   "Row": "Satır",
   "Blue: trim boxes · Amber: maximum bleed envelope · Dashed: sheet margin": "Mavi: kesim kutuları · Sarı: en büyük taşma alanı · Kesikli: tabaka kenar boşluğu",
-  "Bleed envelopes show maximum spacing allowances, not added artwork. Gutters are additional spacing; trim gaps include bleed. Back offsets are shown in the back-side coordinate system.": "Taşma alanları, eklenen içerik değil, en büyük boşluk paylarını gösterir. Ara boşluk ek mesafedir; kesimler arası mesafe taşmayı içerir. Arka yüz kaydırmaları arka yüz koordinat sisteminde gösterilir."
+  "Bleed envelopes show maximum spacing allowances, not added artwork. Gutters are additional spacing; trim gaps include bleed. Back offsets are shown in the back-side coordinate system.": "Taşma alanları, eklenen içerik değil, en büyük boşluk paylarını gösterir. Ara boşluk ek mesafedir; kesimler arası mesafe taşmayı içerir. Arka yüz kaydırmaları arka yüz koordinat sisteminde gösterilir.",
+  "Book trim width": "Kitap kesim genişliği",
+  "Book trim height": "Kitap kesim yüksekliği",
+  "Finished page width after cutting, before any page rotation.": "Döndürme uygulanmadan önce, kesilmiş sayfanın genişliği.",
+  "Finished page height after cutting, before any page rotation.": "Döndürme uygulanmadan önce, kesilmiş sayfanın yüksekliği.",
+  "Physical printer sheet width in millimetres.": "Fiziksel baskı tabakasının milimetre cinsinden genişliği.",
+  "Physical printer sheet height in millimetres.": "Fiziksel baskı tabakasının milimetre cinsinden yüksekliği.",
+  "Move the back artwork horizontally in the back-side view. Positive moves right.": "Arka yüz görünümünde içeriği yatay kaydırır. Pozitif değer sağa taşır.",
+  "Move the back artwork vertically in the back-side view. Positive moves up.": "Arka yüz görünümünde içeriği dikey kaydırır. Pozitif değer yukarı taşır.",
+  "Generate a PDF to enable Preview.": "Önizlemeyi açmak için bir PDF oluşturun.",
+  "Enable v0.2 in Layout before using per-edge bleed.": "Kenar bazında taşma kullanmadan önce Yerleşim bölümünde v0.2 sürümünü etkinleştirin.",
+  "Edit a setting to update the drawing. Focus a dimension field to highlight its arrow.": "Çizimi güncellemek için bir ayarı değiştirin. Okunu vurgulamak için bir ölçü alanını seçin.",
+  "Showing the last calculated geometry.": "Son hesaplanan yerleşim gösteriliyor.",
+  "Calculated distances": "Hesaplanan mesafeler",
+  "These measurements are calculated from your settings. Change dimensions, gutters or positions above to adjust them.": "Bu ölçüler ayarlarınızdan hesaplanır. Değiştirmek için yukarıdaki boyutları, ara boşlukları veya konumları düzenleyin.",
+  "Adjust this setting for your print layout.": "Bu ayarı baskı yerleşiminize göre düzenleyin."
 }

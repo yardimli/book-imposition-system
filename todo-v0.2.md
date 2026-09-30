@@ -227,3 +227,12 @@ These pending items do not change retained exports or invent printer capabilitie
 
 - [x] Distance preview: move measurements into a single right-hand column with independent scrolling, keeping the technical drawing visible. Responsive layout and production build verified; browser confirmed aligned top edges and scrollable list.
 
+
+## Unified editable Setup sidebar and header dialogs
+
+- [x] Remove the old settings-pane, numbered tab navigation and paper-size preset selector. Move manual trim/sheet dimensions, stock, all layout controls, coordinates, bleed and marks into the scrolling distance-measurements sidebar alongside the drawing.
+- [x] Dimension inputs highlight their arrows on focus; settings remain editable if the diagnostic geometry cannot fit. Keep calculated gaps in a separate disclosure, since they derive from dimensions/positions rather than independent settings.
+- [x] Use actual checkboxes for boolean settings. Move help beside controls and support hover, keyboard focus and click; fixed-position portal tooltips avoid clipping in the scrollable sidebar or dialogs.
+- [x] Add Interior (former 01), Output (former 05) and Exports dialogs in the editor heading. Exports button has a count badge; preserve download, manifest and restore-settings actions.
+- [x] Rename the view toggle to Preview / Setup. Without a loaded generated PDF, remain in Setup. After successful generation, open Preview when the PDF is ready. Preserve warnings and the generation/download footer in both views.
+- [x] Production build and browser checks pass: no old pane/preset, editable sidebar geometry, invalid-fit coordinate fields, checkboxes/help, all three dialogs, export count, generated-only Preview, empty-result fallback and mobile sizing. No backend changes.

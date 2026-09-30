@@ -231,3 +231,11 @@ Hard-refresh. No dependencies or database changes. The Distances button switches
 
 Upload frontend/Distances.tsx and frontend/style.css to /opt/folio/frontend, run bash scripts/build-server.sh from /opt/folio, then hard-refresh. No service restart needed for this layout-only change.
 
+
+## Unified Setup sidebar (frontend only)
+
+Pull the latest committed source in `/opt/folio`, then run `bash scripts/build-server.sh` and hard-refresh. No Python service restart or database migration is needed if the previous distance endpoint is already deployed.
+
+For manual upload, changed files are `frontend/main.tsx`, `frontend/Distances.tsx`, `frontend/EditorDialog.tsx` (new), `frontend/i18n.tsx`, `frontend/style.css` and `frontend/tr.json`.
+
+Setup contains the technical diagram and editable right sidebar. Interior, Output and Exports are header dialogs. Preview requires a generated PDF; warnings and the footer remain present in both views. The size-preset dropdown is removed; enter trim and sheet dimensions manually or use a named template when creating a project.
