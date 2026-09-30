@@ -237,3 +237,15 @@ See todo-v0.2.md for the current detailed completion checklist and retained prod
 - [x] New project opens an accessible native dialog with Default settings or a saved template, brief summary and expandable details, followed by Choose PDF. Preserve selection when the file chooser is cancelled. Upload inspection and progress remain active.
 - [x] Apply selected template on the server as part of project creation; retain exact template dimensions/page selections and show normal validation mismatches. Auto bleed reads the new PDF. Do not reuse per-export validation overrides.
 - [x] EN/TR labels, production build and all 105 backend tests passed. Browser verified save/list/upload through PHP with the selected template, 8px spacing, mobile dialog and Turkish labels.
+
+## Live imposition distance drawing
+
+- [x] Add a Distances / PDF preview toggle on the left of the editor heading. On mobile it opens the preview panel. Retain the current PDF page when switching back.
+- [x] Draw sheet, trim outlines, maximum bleed envelopes and margin boundary using the imposition engine's geometry. List numbered measurements with one mm value each; selecting a measurement highlights its dimension arrow.
+- [x] Include sheet/page dimensions, four edge-to-trim distances, margin, mark reserve, X/Y bleed allowances, every adjacent trim gap, X/Y gutters, column/row origins and back offsets. Explain conservative bleed envelopes and the back-view coordinate convention.
+- [x] Debounce server geometry requests by 250ms; discard stale responses and label pending updates. Show diagnostic fit/bleed warnings without changing settings or enabling export overrides. Structural errors remain explicit.
+- [x] EN/TR labels and responsive styling. Production build and focused endpoint test pass; browser verified gutter changes, measurements during invalid fit, and switching back to the rendered PDF.
+
+
+- [x] Distance preview: move measurements into a single right-hand column with independent scrolling, keeping the technical drawing visible. Responsive layout and production build verified; browser confirmed aligned top edges and scrollable list.
+

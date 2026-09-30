@@ -213,3 +213,21 @@ sudo systemctl restart folio-api
 Hard-refresh the browser. The API automatically creates an additional `templates` table in the existing private SQLite database; existing projects and exports are preserved. No dependency changes are required. Back up `/var/lib/folio`, including `folio.sqlite3`, to preserve templates. Do not replace `.env` or private data.
 
 Use Save as template in a book's heading to name its settings snapshot. New project in the top bar opens a template selector with an overview, then Choose PDF. Default settings detect the new PDF's trim; saved templates retain their stored trim/settings. Automatic bleed is re-read from the new file and mismatches remain visible. The per-export validation override is never inherited. Template names must be unique; saving with another name creates another independent snapshot.
+
+## Live distance diagram
+
+Upload `backend/app.py`, `frontend/main.tsx`, `frontend/Distances.tsx` (new), `frontend/style.css` and `frontend/tr.json` to their matching paths under `/opt/folio`. Optionally include `tests/test_distances.py` and the updated TODO files. Run:
+
+```bash
+cd /opt/folio
+bash scripts/build-server.sh
+sudo systemctl restart folio-api
+```
+
+Hard-refresh. No dependencies or database changes. The Distances button switches the preview to current-settings geometry; select a numbered measurement to highlight its arrow. Diagnostic warnings never enable an export override or alter a saved PDF.
+
+
+## Distance measurements beside the drawing (frontend only)
+
+Upload frontend/Distances.tsx and frontend/style.css to /opt/folio/frontend, run bash scripts/build-server.sh from /opt/folio, then hard-refresh. No service restart needed for this layout-only change.
+

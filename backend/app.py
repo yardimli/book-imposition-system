@@ -200,6 +200,13 @@ def inspection_for(p):
 @app.post('/api/projects/{id}/layout')
 def layout(id:str,s:Settings): return recommend(inspection_for(get_project(id)),s)
 
+@app.post('/api/projects/{id}/distances')
+def distances(id:str,s:Settings):
+    # Read-only diagnostic geometry, never persist export override settings.
+    info=inspection_for(get_project(id))
+    from .workflows import recommend_v2
+    return recommend_v2(info,s.model_copy(update={'schema_version':2,'override_layout':True}))
+
 @app.post('/api/projects/{id}/jobs',status_code=202)
 def generate(id:str,s:Settings):
     p=get_project(id)
