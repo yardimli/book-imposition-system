@@ -176,3 +176,9 @@ html,body,#root{height:100%;margin:0;overflow:hidden}
 .preview-hints .hint-info{display:inline;margin-right:8px}
 .preview-hints .hint-info svg{display:inline-block;vertical-align:-2px;margin-right:4px}
 .preview-hints .hint-dismiss{display:inline-flex;min-height:0;width:20px;height:20px;padding:0;vertical-align:middle}
+
+/* Best fit uses the live stage dimensions, including room for sheet labels. */
+.unified-editor .preview-pane:not(.distance-mode) .preview-stage.preview-best-fit{display:flex;align-items:center;justify-content:center;overflow:hidden;padding:10px 14px}
+.preview-stage.preview-best-fit>.sheet-wrapper{flex:none;max-width:100%!important;margin:0}
+.preview-stage.preview-best-fit .dimension-top{margin-bottom:8px}
+.preview-stage.preview-best-fit .dimension-bottom{margin-top:8px}
