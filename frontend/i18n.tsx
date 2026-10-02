@@ -40,7 +40,7 @@ export function LocaleProvider({children}:{children:React.ReactNode}){
  useEffect(()=>{localStorage.setItem('bcz-language',language);document.documentElement.lang=language;document.title=t('BookCoverZone Imposition Service')},[language]);
  return <Context.Provider value={{language,setLanguage}}>{children}</Context.Provider>;
 }
-export function LanguagePicker(){const {language,setLanguage}=useLocale();return <label className="language-picker"><span className="sr-only">{language==='tr'?'Dil':'Language'}</span><select aria-label={language==='tr'?'Dil':'Language'} value={language} onChange={e=>setLanguage(e.target.value as Language)}><option value="en">English</option><option value="tr">Türkçe</option></select></label>}
+export function LanguagePicker({compact=false}:{compact?:boolean}){const {language,setLanguage}=useLocale();return <label className="language-picker"><span className="sr-only">{language==='tr'?'Dil':'Language'}</span><select aria-label={language==='tr'?'Dil':'Language'} value={language} onChange={e=>setLanguage(e.target.value as Language)}><option value="en">{compact?'EN':'English'}</option><option value="tr">{compact?'TR':'Türkçe'}</option></select></label>}
 const tips:Record<string,[string,string]>={
  'Width':['Physical size in millimetres. Book trim must match the source; sheet size must match the loaded paper.','Milimetre cinsinden fiziksel ölçü. Kitap kesimi kaynakla, tabaka boyutu yüklü kağıtla eşleşmelidir.'],
  'Height':['Physical size in millimetres; bleed and printer margins need extra space beyond book trim.','Milimetre cinsinden fiziksel ölçü; taşma ve yazıcı kenar boşlukları için kesim dışında ek alan gerekir.'],

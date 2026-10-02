@@ -258,3 +258,23 @@ These pending items do not change retained exports or invent printer capabilitie
 - [x] Keep headers and generation footer visible. Scroll project list, Setup drawing/settings, PDF preview and inspection/warnings independently.
 - [x] Stack internally scrolling panels on mobile; header actions scroll horizontally as needed. Keep login and dialogs scrollable.
 - [x] Verified desktop and mobile document bounds equal viewport bounds, overflowing settings/PDF panels and visible footer. Production build passes.
+
+## Compact preview information
+
+- [x] Combine preview field hints into an inline, wrapping text flow and show summary metrics inline with 12 px icons.
+- [x] Move drawing legend and explanation into a top-left help button; let the drawing use the full canvas height.
+- [x] Remove page-footer so editor-footer is the bottom edge. Build and browser verified: 21 px summary, working legend tooltip and footer at viewport bottom.
+
+- [x] Move PDF inspection & print instructions from the preview disclosure into a footer button beside Download PDF, opening an accessible scrollable dialog. Preserve inspection warnings and selected-export print instructions; add translated empty states. Build and browser open/close/content checks passed.
+
+- [x] Style project-list with a thin dark scrollbar. Add native project tooltips with full name, source filename, page count, file size, trim/sheet dimensions and localized update time. Build and browser DOM/style checks passed.
+
+
+## Template management
+
+- [x] Add Rename/Delete actions for a selected template in Load template. Use a second HTML dialog to confirm deletion and a separate HTML rename form; return to the refreshed picker with renamed template selected.
+- [x] Add authenticated, CSRF-protected PUT/DELETE template endpoints, duplicate/control-character/name-length validation, missing-ID handling and preserved settings/project snapshots.
+- [x] Production build and three template API tests passed. Browser verified rename/refresh, restored QA template name and delete-confirmation cancellation; no saved template deleted during browser QA.
+
+- [x] Remove topbar, breadcrumb and sidebar profile card. Anchor New project, compact EN/TR language picker, service status, help and logout in sidebar-bottom. Preserve mobile navigation via editor-heading. Build and desktop/mobile browser checks passed.
+

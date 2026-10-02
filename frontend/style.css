@@ -116,3 +116,39 @@ html,body,#root{height:100%;margin:0;overflow:hidden}
  .topbar{padding:6px 10px;margin-bottom:4px}.preview-information{max-height:18%}
 }
 
+
+/* Compact status lines leave more space for the sheet drawing. */
+.preview-hints{font-size:10px;line-height:1.6;color:#929dae;margin:3px 0}
+.preview-information .preview-hints .field-hint{display:inline;margin:0;font-size:inherit;line-height:inherit}
+.preview-hints .field-hint+.field-hint::before{content:" · ";color:#a1adbd}
+.unified-editor .preview-summary{display:flex;flex-wrap:wrap;gap:4px 16px;padding:3px 0;border:0;background:none;border-radius:0}
+.preview-summary>div,.preview-summary>div:not(:first-child){padding:0;border:0;gap:5px}
+.preview-summary>div>span{display:inline-flex;align-items:baseline;gap:4px;flex-wrap:wrap}
+.preview-summary strong,.preview-summary small{display:inline;margin:0;font-size:10px;line-height:1.5}
+.preview-summary svg{display:block;width:12px;height:12px}
+.distance-canvas{position:relative;padding:0}
+.distance-help{position:absolute;top:8px;left:8px;z-index:2}
+.distance-canvas .distance-drawing{height:100%;min-height:220px}
+@media(max-width:720px){.distance-workbench .distance-drawing{height:100%;min-height:220px}}
+
+.inspection-dialog-content p{font-size:12px;line-height:1.7;margin:12px 0;overflow-wrap:anywhere}.footer-actions{flex-wrap:wrap}.inspection-button{white-space:normal;text-align:left}
+
+/* Subtle, narrow project-list scrollbar on the dark navigation panel. */
+.project-list{scrollbar-width:thin;scrollbar-color:#3a4b63 #172233}
+.project-list::-webkit-scrollbar{width:6px;height:6px}
+.project-list::-webkit-scrollbar-track{background:#172233}
+.project-list::-webkit-scrollbar-thumb{background:#3a4b63;border-radius:6px}
+.project-list::-webkit-scrollbar-thumb:hover{background:#526780}
+
+/* Workspace actions stay anchored beneath the scrolling project list. */
+.sidebar-bottom{padding-top:12px;margin-top:10px;border-top:1px solid #2c394b;background:#172233}
+.sidebar-bottom .new-project-button{width:100%;min-height:34px;padding:7px 10px;background:#26364d;border-color:#3a4b63;color:#edf3fc}
+.sidebar-bottom .new-project-button:hover{background:#324761}
+.sidebar-utilities{display:flex;align-items:center;gap:8px;margin-top:9px}
+.sidebar-utilities .language-picker{margin-right:auto}
+.sidebar-utilities .language-picker select{width:62px;min-width:0;height:31px;padding:4px 7px;background:#223148;border:1px solid #3a4b63;border-radius:5px;color:#dce6f5;color-scheme:dark}
+.sidebar-utilities .icon-button{color:#a9b9ce;padding:6px}
+.sidebar-utilities .icon-button:hover{background:#2b3d56;color:white}
+.sidebar-service{display:flex;align-items:center;gap:7px;font-size:10px;color:#90a2ba;margin:9px 2px 0}
+.main-shell>.editor-card{margin-top:8px}
+@media(max-width:720px){.main-shell>.editor-card{margin-top:4px}.editor-heading>.mobile-menu{margin-left:0;flex-shrink:0}}

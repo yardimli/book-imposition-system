@@ -260,3 +260,28 @@ Changed source: frontend/main.tsx, frontend/Templates.tsx, frontend/tr.json. Com
 
 Changed source: frontend/main.tsx, frontend/Distances.tsx and frontend/style.css. After committing and pushing, run git pull --ff-only and bash scripts/build-server.sh in /opt/folio, then hard-refresh. No backend restart or migration required.
 
+
+## Compact preview information (frontend only)
+
+Changed source: frontend/main.tsx, frontend/Distances.tsx, frontend/style.css and frontend/tr.json. Commit and push, then git pull --ff-only and bash scripts/build-server.sh in /opt/folio. Hard-refresh. No service restart required.
+
+
+## Inspection dialog (frontend only)
+
+Changed source: frontend/main.tsx, frontend/style.css and frontend/tr.json. After commit/push, pull and rebuild with bash scripts/build-server.sh, then hard-refresh. No service restart required.
+
+
+## Project sidebar polish (frontend only)
+
+Changed source: frontend/main.tsx, frontend/style.css and frontend/tr.json. Commit/push, then pull and run bash scripts/build-server.sh on the server; hard-refresh. No service restart required.
+
+
+## Template rename and delete (frontend + API)
+
+Changed source: backend/app.py, frontend/Templates.tsx, frontend/main.tsx, frontend/tr.json; tests/test_templates.py adds lifecycle/security coverage. After committing/pushing, run git pull --ff-only and bash scripts/build-server.sh in /opt/folio, then sudo systemctl restart folio-api. Hard-refresh. No database migration or worker restart required.
+
+
+## Sidebar bottom actions (frontend only)
+
+Changed source: frontend/main.tsx, frontend/i18n.tsx and frontend/style.css. Commit/push, pull on server and run bash scripts/build-server.sh. Hard-refresh. No additional service restart required for this UI change.
+

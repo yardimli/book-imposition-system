@@ -110,6 +110,30 @@ def create_template(value:TemplateCreate):
         db.execute('INSERT INTO templates VALUES (?,?,?,?,?)',(id,name,name.casefold(),created,settings.model_dump_json()))
     return dict(id=id,name=name,created=created,settings=settings.model_dump())
 
+class TemplateRename(BaseModel):
+    name: str = Field(min_length=1, max_length=160)
+
+@app.put('/api/templates/{id}')
+def rename_template(id:str,value:TemplateRename):
+    if not re.fullmatch(r'[a-f0-9]{32}',id):raise HTTPException(404,'Template not found.')
+    name=value.name.strip()
+    if not name or any(ord(c)<32 for c in name):raise HTTPException(422,'Enter a template name without control characters.')
+    with store.connect() as db:
+        db.execute('BEGIN IMMEDIATE')
+        if not db.execute('SELECT 1 FROM templates WHERE id=?',(id,)).fetchone():raise HTTPException(404,'Template not found.')
+        if db.execute('SELECT 1 FROM templates WHERE name_key=? AND id<>?',(name.casefold(),id)).fetchone():
+            raise HTTPException(409,'A template with this name already exists. Choose another name.')
+        db.execute('UPDATE templates SET name=?,name_key=? WHERE id=?',(name,name.casefold(),id))
+        result=store.decode(db.execute('SELECT id,name,created,settings FROM templates WHERE id=?',(id,)).fetchone())
+    return result
+
+@app.delete('/api/templates/{id}')
+def delete_template(id:str):
+    if not re.fullmatch(r'[a-f0-9]{32}',id):raise HTTPException(404,'Template not found.')
+    with store.connect() as db:
+        if not db.execute('DELETE FROM templates WHERE id=?',(id,)).rowcount:raise HTTPException(404,'Template not found.')
+    return {'deleted':True}
+
 def template_settings(id):
     if not re.fullmatch(r'[a-f0-9]{32}',id):raise HTTPException(404,'Template not found.')
     with store.connect() as db:

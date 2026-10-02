@@ -422,5 +422,14 @@
   "Replace this book’s settings with a saved template. Your PDF and existing exports stay unchanged.": "Bu kitabın ayarlarını kayıtlı bir şablonla değiştirin. PDF dosyanız ve mevcut çıktılarınız değişmez.",
   "No saved templates yet. Save a book’s settings as a template first.": "Henüz kayıtlı şablon yok. Önce bir kitabın ayarlarını şablon olarak kaydedin.",
   "The template’s trim size and page selections are applied as saved. Review any warnings for this PDF, then generate a new export. Validation overrides are not reused.": "Şablonun kesim boyutu ve sayfa seçimleri kaydedildiği gibi uygulanır. Bu PDF için uyarıları inceleyin, ardından yeni bir çıktı oluşturun. Doğrulama geçersiz kılma izinleri yeniden kullanılmaz.",
-  "Template applied. Generate a new PDF to use these settings.": "Şablon uygulandı. Bu ayarları kullanmak için yeni bir PDF oluşturun."
+  "Template applied. Generate a new PDF to use these settings.": "Şablon uygulandı. Bu ayarları kullanmak için yeni bir PDF oluşturun.",
+  "Drawing legend": "Çizim açıklaması",
+  "No PDF inspection warnings.": "PDF incelemesinde uyarı yok.",
+  "Generate a PDF to see its print instructions.": "Baskı talimatlarını görmek için bir PDF oluşturun.",
+  "Last updated": "Son güncelleme",
+  "Rename template": "Şablonu yeniden adlandır",
+  "Delete template": "Şablonu sil",
+  "Delete template?": "Şablon silinsin mi?",
+  "Save name": "Adı kaydet",
+  "Delete this saved template permanently? Existing projects and PDFs will not be changed.": "Bu kayıtlı şablon kalıcı olarak silinsin mi? Mevcut projeler ve PDF dosyaları değişmez."
 }

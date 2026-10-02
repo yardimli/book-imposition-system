@@ -49,3 +49,28 @@ def test_template_validation_and_security(tmp_path,monkeypatch):
         for id in ['../private','a'*32]:
             assert c.post('/api/projects',params={'filename':'book.pdf','template_id':id},content=b'%PDF').status_code==404
         assert c.get('/api/projects').json()==[]
+
+def test_template_rename_delete(tmp_path,monkeypatch):
+    monkeypatch.setattr(store,'DATA',tmp_path/'private')
+    with TestClient(app) as c:
+        assert c.put('/api/templates/'+'a'*32,json={'name':'X'},headers={'X-Folio-Request':'1'}).status_code==401
+        sign_in(c)
+        first=c.post('/api/templates',json={'name':'First','settings':Settings().model_dump()}).json()
+        second=c.post('/api/templates',json={'name':'Second','settings':Settings().model_dump()}).json()
+        path='/api/templates/'+first['id']
+        assert c.put(path,json={'name':'Other'},headers={'X-CSRF-Token':'wrong'}).status_code==403
+        assert c.delete(path,headers={'Content-Length':'0','X-CSRF-Token':'wrong'}).status_code==403
+        assert c.put(path,json={'name':' second '}).status_code==409
+        for name in ['   ','Bad\nName','x'*161]:
+            assert c.put(path,json={'name':name}).status_code==422
+        renamed=c.put(path,json={'name':' Renamed '})
+        assert renamed.status_code==200
+        assert renamed.json()=={**first,'name':'Renamed'}
+        source=fixture_pdf(tmp_path/'book.pdf',n=3)
+        project=c.post('/api/projects',params={'filename':'book.pdf','template_id':first['id']},content=source.read_bytes()).json()
+        assert c.delete(path,headers={'Content-Length':'0'}).status_code==200
+        assert c.delete(path,headers={'Content-Length':'0'}).status_code==404
+        assert c.put(path,json={'name':'Gone'}).status_code==404
+        assert c.get('/api/templates').json()==[second]
+        assert c.get('/api/projects/'+project['id']).json()['settings']==project['settings']
+        assert (store.DATA/project['id']/'source.pdf').read_bytes()==source.read_bytes()
