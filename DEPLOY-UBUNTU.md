@@ -1,4 +1,4 @@
-# BookCoverZone Imposition Service — Ubuntu deployment and server-side builds
+# PrintReady Imposition Service — Ubuntu deployment and server-side builds
 
 Public URL: https://thelastparagraph.com/book-imposition-system/
 
@@ -148,4 +148,4 @@ Set `FOLIO_USERNAME=admin` in the private `.env` file. If omitted, the server de
 
 ## v0.2 calibration fonts
 
-Install `fonts-dejavu-core` for embedded Unicode English/Turkish calibration labels. An administrator may instead set `FOLIO_FONT_FILE` in the private `.env` to an absolute, service-readable TrueType font path. Restart the API after changing it. This does not alter source-book fonts or colors. The display name is BookCoverZone Imposition Service; service IDs, paths and FOLIO_* variables deliberately remain compatible.
+Install `fonts-dejavu-core` for embedded Unicode English/Turkish calibration labels. An administrator may instead set `FOLIO_FONT_FILE` in the private `.env` to an absolute, service-readable TrueType font path. Restart the API after changing it. This does not alter source-book fonts or colors. The display name is PrintReady Imposition Service; service IDs, paths and FOLIO_* variables deliberately remain compatible.

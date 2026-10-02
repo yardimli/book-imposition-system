@@ -331,3 +331,8 @@ See todo-v0.2.md for the current detailed completion checklist and retained prod
 
 - [x] Move layout-error messages into preview-hints as inline bold text with exclamation icons, including centre-cross, validation, import and legacy notices. Preserve alert/status semantics and legacy upgrade action. Build and browser styling checks passed.
 
+
+## PrintReady branding
+
+- [x] Rename visible app/service branding and PDF producer/calibration labels to PrintReady, preserving the existing logo, favicon, service identifiers and deployment paths. New exports use _PrintReady_IMPOSITION.pdf.
+- [x] Production build and 37 filename/API/workflow tests passed; verified logo asset hashes unchanged.

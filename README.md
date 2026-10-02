@@ -1,4 +1,4 @@
-# BookCoverZone Imposition Service — v0.2
+# PrintReady Imposition Service — v0.2
 
 A working local application for single-page, reading-order book PDFs. React + TypeScript + Tailwind, FastAPI, a separate SQLite-backed worker, and pikepdf. Four workflows are available: Sequential Cut & Stack, Multi-Up Cut & Stack, Saddle Stitch, and Duplex Step & Repeat. Covers are out of scope.
 
@@ -8,7 +8,7 @@ A working local application for single-page, reading-order book PDFs. React + Ty
 - Five size presets, custom dimensions, original-size placement, cream/white stock selection.
 - Automatic fit or an exact manual Rows × Columns grid, with upright/rotated placement.
 - Per-page detection of existing top/bottom/inside/outside bleed, manual overrides and independent edge toggles.
-- English/Turkish interface, contextual question-mark help, fixed sheet-centre cross, and BookCoverZone filenames.
+- English/Turkish interface, contextual question-mark help, fixed sheet-centre cross, and PrintReady filenames.
 - Duplex position AND head-direction transforms, back-side calibration offsets, copies and cutting batches.
 - Generate real vector-preserving PDFs in a separate worker; inspect final output dimensions to 0.001 mm.
 - Preview the generated PDF in the browser, including front/back and mirrored through-sheet overlay.
@@ -91,7 +91,7 @@ Set `FOLIO_USERNAME=admin` in the private `.env` file. If omitted, the server de
 
 ## v0.2 upgrade and verification
 
-Follow [UPGRADE-v0.2.md](UPGRADE-v0.2.md) for an existing Ubuntu installation. Existing projects keep v0.1 geometry until you select **Enable v0.2**. Original exports remain unchanged and downloadable from Exports. New PDFs use `<BookName>_BookCoverZone_IMPOSITION.pdf`; the title is captured when the job is created.
+Follow [UPGRADE-v0.2.md](UPGRADE-v0.2.md) for an existing Ubuntu installation. Existing projects keep v0.1 geometry until you select **Enable v0.2**. The latest completed PDF is downloadable from the editor footer; a successful rebuild replaces the previous output. New PDFs use `<BookName>_PrintReady_IMPOSITION.pdf`; the title is captured when the job is created.
 
 The current automated suite passes 76 tests. Local Apache/PHP upload, all four worker paths, Unicode downloads, Turkish calibration and logout protection were checked. Ubuntu deployment and physical Fiery proofs remain operator acceptance tasks. See [todo-v0.2.md](todo-v0.2.md).
 

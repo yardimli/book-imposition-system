@@ -1,5 +1,5 @@
 {
-  "BookCoverZone Imposition Service": "BookCoverZone Forma Yerleşim Servisi",
+  "PrintReady Imposition Service": "PrintReady Forma Yerleşim Servisi",
   "Set up your workspace": "Çalışma alanınızı kurun",
   "Your print studio, secured.": "Baskı stüdyonuza güvenli giriş.",
   "The administrator needs to configure the private .env file and restart the service. Access stays locked until then.": "Yönetici özel .env dosyasını yapılandırıp servisi yeniden başlatmalıdır. O zamana kadar erişim kapalıdır.",

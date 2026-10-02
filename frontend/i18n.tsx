@@ -37,7 +37,7 @@ export function t(text:string):string{
 }
 export function LocaleProvider({children}:{children:React.ReactNode}){
  const [language,setLanguage]=useState<Language>(current);current=language;
- useEffect(()=>{localStorage.setItem('bcz-language',language);document.documentElement.lang=language;document.title=t('BookCoverZone Imposition Service')},[language]);
+ useEffect(()=>{localStorage.setItem('bcz-language',language);document.documentElement.lang=language;document.title=t('PrintReady Imposition Service')},[language]);
  return <Context.Provider value={{language,setLanguage}}>{children}</Context.Provider>;
 }
 export function LanguagePicker({compact=false}:{compact?:boolean}){const {language,setLanguage}=useLocale();return <label className="language-picker"><span className="sr-only">{language==='tr'?'Dil':'Language'}</span><select aria-label={language==='tr'?'Dil':'Language'} value={language} onChange={e=>setLanguage(e.target.value as Language)}><option value="en">{compact?'EN':'English'}</option><option value="tr">{compact?'TR':'Türkçe'}</option></select></label>}

@@ -34,7 +34,7 @@ def calibration_pdf(target:Path,s:'Settings'):
         ruler_y=s.sheet_h-edge-17
         line(edge,ruler_y,edge+length,ruler_y)
         for t in range(math.floor(length)+1):line(edge+t,ruler_y,edge+t,ruler_y+(3 if t%10==0 else 1))
-        labels=[(edge,s.sheet_h-15,12,'BookCoverZone / DUPLEX CALIBRATION - '+('BACK' if back else 'FRONT')),
+        labels=[(edge,s.sheet_h-15,12,'PrintReady / DUPLEX CALIBRATION - '+('BACK' if back else 'FRONT')),
                 (edge,ruler_y-6,8,f'{length:g} mm ruler. Print at 100 percent. Verify actual size.'),
                 (edge,12,8,f'{s.sheet_w:g} x {s.sheet_h:g} mm / {s.flip}-edge / back offset {s.offset_x:g}, {s.offset_y:g} mm')]
         for x,y,size,text in labels:commands.append(f'BT /F1 {size} Tf {x*PT:.6f} {y*PT:.6f} Td ({text}) Tj ET')
@@ -285,7 +285,7 @@ def compose(source:Path,target:Path,s:Settings,info:dict,plan:dict,cancelled=lam
         for key in ['/AcroForm','/Outlines','/Names','/OpenAction','/AA','/StructTreeRoot','/MarkInfo','/PageLabels','/Metadata','/Perms','/Threads','/AF','/Collection']:
             if key in pdf.Root: del pdf.Root[key]
         for key in list(pdf.docinfo.keys()): del pdf.docinfo[key]
-        pdf.docinfo['/Producer']=f'BookCoverZone Imposition Service {VERSION} / pikepdf {pikepdf.__version__}'
+        pdf.docinfo['/Producer']=f'PrintReady Imposition Service {VERSION} / pikepdf {pikepdf.__version__}'
         pdf.docinfo['/Title']=('Kitap içi forma yerleşimi — standart PDF' if s.language=='tr' else 'Imposed book interior — ordinary PDF')
         pdf.Root.ViewerPreferences=pikepdf.Dictionary(PrintScaling=pikepdf.Name('/None'))
         temp=target.with_suffix('.partial.pdf')

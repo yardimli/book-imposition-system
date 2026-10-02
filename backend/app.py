@@ -28,7 +28,7 @@ async def lifespan(app):
     app.state.upload_lock=asyncio.Lock()
     yield
 
-app=FastAPI(title='BookCoverZone Imposition Service',version=VERSION,lifespan=lifespan,docs_url=None,redoc_url=None,openapi_url=None)
+app=FastAPI(title='PrintReady Imposition Service',version=VERSION,lifespan=lifespan,docs_url=None,redoc_url=None,openapi_url=None)
 app.include_router(auth.router)
 
 @app.middleware('http')

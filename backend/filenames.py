@@ -20,4 +20,4 @@ def imposed_filename(title):
     title=re.sub(r'[\\/:*?"<>|]','_',title).strip(' .')
     if title.lower().endswith('.pdf'):title=title[:-4].rstrip(' .')
     title=title[:120].rstrip(' .') or 'Book'
-    return title+'_BookCoverZone_IMPOSITION.pdf'
+    return title+'_PrintReady_IMPOSITION.pdf'

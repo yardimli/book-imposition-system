@@ -7,7 +7,7 @@ from backend import store
 def test_dos_decoded_combining_accents():
     damaged='dizgi, senol durmus, dilenciler ko╠êyu╠ê'
     assert normalize_filename_text(damaged)=='dizgi, senol durmus, dilenciler köyü'
-    assert imposed_filename(damaged).endswith('köyü_BookCoverZone_IMPOSITION.pdf')
+    assert imposed_filename(damaged).endswith('köyü_PrintReady_IMPOSITION.pdf')
 
 
 def test_valid_names_and_literal_symbols_are_preserved():

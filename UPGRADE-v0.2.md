@@ -319,3 +319,7 @@ The job_events table/index is created automatically at startup. Open Job log in 
 
 Changed: frontend/main.tsx and frontend/style.css. Commit/push, pull and run bash scripts/build-server.sh, then hard-refresh. No service restart required for this UI change.
 
+
+## PrintReady branding
+
+The app is now PrintReady; the existing logo is unchanged. Rebuild the frontend and restart folio-api and folio-worker after pulling the update. New exports use `<BookName>_PrintReady_IMPOSITION.pdf`; existing exports retain their saved filenames until regenerated. Deployment paths and service names are unchanged.

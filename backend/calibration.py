@@ -18,8 +18,8 @@ def calibration_v2(target,s):
     if min(s.sheet_w,s.sheet_h)<80:raise ValueError('CALIBRATION_SIZE')
     tr=s.language=='tr'
     pdf=canvas.Canvas(str(target),pagesize=(s.sheet_w*PT,s.sheet_h*PT),pageCompression=1)
-    pdf.setTitle('BookCoverZone — '+('Çift taraflı kalibrasyon' if tr else 'Duplex calibration'))
-    pdf.setAuthor('BookCoverZone Imposition Service')
+    pdf.setTitle('PrintReady — '+('Çift taraflı kalibrasyon' if tr else 'Duplex calibration'))
+    pdf.setAuthor('PrintReady Imposition Service')
     for back in (False,True):
         dx=s.offset_x if back else 0;dy=s.offset_y if back else 0
         pdf.setStrokeGray(0);pdf.setFillGray(0);pdf.setLineWidth(.35)
@@ -39,7 +39,7 @@ def calibration_v2(target,s):
             pdf.setFont('BCZUnicode',min(size,width/max(pdfmetrics.stringWidth(text,'BCZUnicode',1),1)))
             pdf.drawString(x*PT,y*PT,text)
         heading=('ÇİFT TARAFLI KALİBRASYON — '+('ARKA' if back else 'ÖN')) if tr else ('DUPLEX CALIBRATION — '+('BACK' if back else 'FRONT'))
-        label('BookCoverZone / '+heading,edge,s.sheet_h-15,10)
+        label('PrintReady / '+heading,edge,s.sheet_h-15,10)
         pdf.setFont('BCZUnicode',8)
         label(f'{length:g} mm — '+('%100 ölçekte yazdırın. Cetvelle ölçün.' if tr else 'Print at 100%. Verify with a ruler.'),edge,y-6,8)
         label(f'{s.sheet_w:g} × {s.sheet_h:g} mm / '+('Arka kaydırma' if tr else 'Back offset')+f' {s.offset_x:g}, {s.offset_y:g} mm',edge,12,8)

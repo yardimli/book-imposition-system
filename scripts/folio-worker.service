@@ -1,5 +1,5 @@
 [Unit]
-Description=BookCoverZone Imposition Service PDF worker
+Description=PrintReady Imposition Service PDF worker
 After=network.target
 
 [Service]

@@ -122,7 +122,7 @@ def test_fixed_center_cross_and_safe_name():
     p=make_plan(info(),s);front=marks_commands(s,p['selected'],False);back=marks_commands(s,p['selected'],True)
     assert front==back # only the centre cross is enabled
     assert f'{150*PT:.6f} {(225-3)*PT:.6f} m' in front
-    assert imposed_filename('Türkçe Kitap.pdf')=='Türkçe Kitap_BookCoverZone_IMPOSITION.pdf'
+    assert imposed_filename('Türkçe Kitap.pdf')=='Türkçe Kitap_PrintReady_IMPOSITION.pdf'
     assert '\r' not in imposed_filename('../book\r\n.pdf')
 
 @pytest.mark.parametrize('rotation',[0,90,180,270])

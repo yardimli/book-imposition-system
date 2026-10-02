@@ -1,5 +1,5 @@
 [Unit]
-Description=BookCoverZone Imposition Service API
+Description=PrintReady Imposition Service API
 After=network.target
 
 [Service]
