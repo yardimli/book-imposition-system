@@ -321,3 +321,7 @@ These pending items do not change retained exports or invent printer capabilitie
 - [x] 35 regression tests and production build passed. Attached 65-page math PDF generated 18 output pages on 285 x 441 mm sheets, preserving 12 structural warnings; geometry verified.
 
 - [x] Let the project-name input fill the editor-title text area; remove fixed input width caps and allow the inner flex item to grow/shrink.
+
+- [x] Remove redundant distance-warning banner above Setup diagram; retain bottom validation warnings and deduplicate repeated current/export fit messages.
+
+- [x] Consolidate editor errors, notices, stale-preview and generation-risk messages in the yellow preview-hints section; remove standalone banner/toast/risk label and route distance errors into hints.

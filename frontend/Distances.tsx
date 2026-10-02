@@ -4,11 +4,12 @@ import {t,Help} from './i18n';
 import type {Settings,Layout} from './main';
 type Geometry=Layout & {mirror_axis:string};
 type Measure={label:string;value:number;a:[number,number];b:[number,number]};
-export function Distances({projectId,settings,load,renderControls}:{projectId?:string;settings:Settings;load:(id:string,s:Settings)=>Promise<Geometry>;renderControls:(geometry:Geometry|null)=>React.ReactNode}) {
+export function Distances({projectId,settings,load,renderControls,onError}:{onError:(error:string)=>void;projectId?:string;settings:Settings;load:(id:string,s:Settings)=>Promise<Geometry>;renderControls:(geometry:Geometry|null)=>React.ReactNode}) {
  const [result,setResult]=useState<{geometry:Geometry;settings:Settings}|null>(null),[pending,setPending]=useState(true),[error,setError]=useState(''),[selected,setSelected]=useState(4);
+ useEffect(()=>{onError(error ? t(error)+(result?' '+t('Showing the last calculated geometry.'):'') : '');return()=>onError('');},[error,result,onError]);
  const arrow=useId().replace(/:/g,'');
  useEffect(()=>{let active=true;setPending(true);setError('');const timer=setTimeout(()=>{if(!projectId){setResult(null);setPending(false);return;}load(projectId,settings).then(geometry=>{if(active)setResult({geometry,settings});}).catch(e=>{if(active){setError(e.message);}}).finally(()=>{if(active)setPending(false);});},250);return()=>{active=false;clearTimeout(timer);};},[projectId,settings]);
- if(!result || !projectId)return <div className="distances-view"><div className="distance-workbench"><div className="distance-placeholder">{pending&&projectId?<p role="status"><LoaderCircle className="animate-spin" size={20}/>{t('Updating distances…')}</p>:<p role={error?'alert':undefined}>{t(error||'Upload an interior to see your layout')}</p>}</div><div className="distance-measurements">{renderControls(null)}</div></div></div>;
+ if(!result || !projectId)return <div className="distances-view"><div className="distance-workbench"><div className="distance-placeholder">{pending&&projectId?<p role="status"><LoaderCircle className="animate-spin" size={20}/>{t('Updating distances…')}</p>:!error&&<p>{t('Upload an interior to see your layout')}</p>}</div><div className="distance-measurements">{renderControls(null)}</div></div></div>;
  const {geometry:g,settings:s}=result,c=g.selected;
  const xs=c.column_x||Array.from({length:c.cols},(_,i)=>c.x+i*c.pitch_x),ys=c.row_y||Array.from({length:c.rows},(_,i)=>c.y+i*c.pitch_y);
  const bx=c.bx??c.bleed,by=c.by??c.bleed,W=s.sheet_w,H=s.sheet_h;
@@ -37,8 +38,6 @@ export function Distances({projectId,settings,load,renderControls}:{projectId?:s
  const font=Math.max(W,H)/45;
  const fmt=(v:number)=>Number(v.toFixed(2)).toLocaleString(s.language,{maximumFractionDigits:2});
  return <div className="distances-view" aria-busy={pending}>{pending&&<span className="sr-only" role="status">{t('Updating distances…')}</span>}
-  {error && <p role="alert">{t(error)} {t("Showing the last calculated geometry.")}</p>}
-  {!!g.validation_warnings?.length&&<div className="distance-warning" role="alert"><strong>{t('Diagnostic only — this layout has validation warnings.')}</strong>{g.validation_warnings.map((v,i)=><p key={i}>{t(v)}</p>)}</div>}
   <div className="distance-workbench">
   <div className="distance-canvas" tabIndex={0} aria-label={t('Imposition dimension drawing')}><div className="distance-help"><Help name="Drawing legend" text={t('Blue: trim boxes · Amber: maximum bleed envelope · Dashed: sheet margin')+' '+t('Bleed envelopes show maximum spacing allowances, not added artwork. Gutters are additional spacing; trim gaps include bleed. Back offsets are shown in the back-side coordinate system.')}/></div><svg className="distance-drawing" viewBox={`${left} ${H-(bottom+vh)} ${vw} ${vh}`} role="img" aria-label={t('Imposition dimension drawing')}>
    <defs><marker id={arrow} viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#245fc0"/></marker></defs>
