@@ -290,3 +290,8 @@ Changed source: frontend/main.tsx, frontend/i18n.tsx and frontend/style.css. Com
 
 Changed: backend/filenames.py, backend/store.py and backend/app.py. After commit/push and git pull --ff-only in /opt/folio, restart with sudo systemctl restart folio-api folio-worker and reload the browser. Existing project names and source filenames normalize when read; original PDFs and storage paths are unchanged. Previously generated exports retain their stored download names; regenerate for a corrected export name. No database migration required.
 
+
+## Project sorting and date groups (frontend only)
+
+Changed source: frontend/main.tsx, frontend/style.css and frontend/tr.json. Commit/push, pull and run bash scripts/build-server.sh, then hard-refresh. Uses existing created/updated metadata; no backend changes.
+

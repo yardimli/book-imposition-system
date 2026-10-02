@@ -152,3 +152,11 @@ html,body,#root{height:100%;margin:0;overflow:hidden}
 .sidebar-service{display:flex;align-items:center;gap:7px;font-size:10px;color:#90a2ba;margin:9px 2px 0}
 .main-shell>.editor-card{margin-top:8px}
 @media(max-width:720px){.main-shell>.editor-card{margin-top:4px}.editor-heading>.mobile-menu{margin-left:0;flex-shrink:0}}
+
+.sidebar-heading{gap:4px;margin-left:8px;margin-right:2px;letter-spacing:.8px}
+.sidebar-heading>span{white-space:nowrap;font-size:8px}
+.project-sort{display:flex;gap:2px;flex-shrink:0}
+.project-sort button{display:grid;place-items:center;width:23px;height:24px;padding:3px;border-radius:4px;color:#8395af}
+.project-sort button:hover{background:#26364d;color:#e4edfb}
+.project-sort button.active{background:#30435e;color:#d4e4fc}
+.project-date-group h3{position:sticky;top:0;z-index:1;background:#172233;margin:0;padding:9px 12px 5px;font-size:9px;font-weight:500;color:#8193ad}

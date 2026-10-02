@@ -306,3 +306,6 @@ See todo-v0.2.md for the current detailed completion checklist and retained prod
 - [x] Conservatively repair CP437-decoded UTF-8 combining accents after letters and normalize filenames to NFC. Apply on upload, project rename, existing project reads and future imposed download names.
 - [x] Leave existing database names unchanged on read, preserve project IDs/PDF storage paths and original bytes. No broad encoding guesses for whole strings.
 - [x] Four filename regression tests pass (known Turkish corruption, valid multilingual names, legacy reads, upload/list/download round trip); three template tests also passed.
+
+- [x] Add compact calendar/clock sort buttons beside YOUR PROJECTS for upload date and last update. Show newest first, group by local calendar date with EN/TR date labels, and remember sort preference. Build and browser verified both modes against existing dates.
+

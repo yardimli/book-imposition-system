@@ -431,5 +431,9 @@
   "Delete template": "Şablonu sil",
   "Delete template?": "Şablon silinsin mi?",
   "Save name": "Adı kaydet",
-  "Delete this saved template permanently? Existing projects and PDFs will not be changed.": "Bu kayıtlı şablon kalıcı olarak silinsin mi? Mevcut projeler ve PDF dosyaları değişmez."
+  "Delete this saved template permanently? Existing projects and PDFs will not be changed.": "Bu kayıtlı şablon kalıcı olarak silinsin mi? Mevcut projeler ve PDF dosyaları değişmez.",
+  "Sort projects": "Projeleri sırala",
+  "Sort by upload date": "Yükleme tarihine göre sırala",
+  "Sort by last update": "Son güncellemeye göre sırala",
+  "Unknown date": "Bilinmeyen tarih"
 }
