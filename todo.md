@@ -347,3 +347,5 @@ See todo-v0.2.md for the current detailed completion checklist and retained prod
 - [x] Remove redundant distance-warning banner above Setup diagram; retain bottom validation warnings and deduplicate repeated current/export fit messages.
 
 - [x] Consolidate editor errors, notices, stale-preview and generation-risk messages in the yellow preview-hints section; remove standalone banner/toast/risk label and route distance errors into hints.
+
+- [x] Remove Calculated distances list and numbered arrow prefixes. Show four sheet-margin/mark-reserve arrows and all gutter intervals when the corresponding field is focused; preserve selected measurement by name as the grid changes.
