@@ -267,3 +267,16 @@ See todo-v0.2.md for the current detailed completion checklist and retained prod
 - [x] Remove the preview toolbar, distances heading and introductory help paragraph.
 - [x] Put Setup labels, help buttons and controls on compact horizontal rows; remove decorative section headings and paper captions.
 - [x] Preserve settings, warnings and footer actions. Production build passed; browser verified removed elements and 32–34 px input rows.
+
+## Load templates into existing PDF projects
+
+- [x] Add Load template in the editor heading, with saved-template selection and settings overview before applying.
+- [x] Replace current settings, preserve the uploaded PDF, project name, existing exports and UI language, reset validation override and return to Setup. Existing autosave and PDF-specific validation apply.
+- [x] Add English/Turkish text and empty/loading/error states. Production build and browser apply flow verified; original QA book and 13 exports retained.
+
+## Windowed application layout
+
+- [x] Constrain the app to the viewport; remove document scrolling and the old sticky positioning observer.
+- [x] Keep headers and generation footer visible. Scroll project list, Setup drawing/settings, PDF preview and inspection/warnings independently.
+- [x] Stack internally scrolling panels on mobile; header actions scroll horizontally as needed. Keep login and dialogs scrollable.
+- [x] Verified desktop and mobile document bounds equal viewport bounds, overflowing settings/PDF panels and visible footer. Production build passes.

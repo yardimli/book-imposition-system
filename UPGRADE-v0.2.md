@@ -250,3 +250,13 @@ The assets/ ignore rule previously excluded frontend/assets too. Commit the corr
 
 Changed source: frontend/main.tsx, frontend/Distances.tsx and frontend/style.css. After committing and pushing, run git pull --ff-only and bash scripts/build-server.sh in /opt/folio, then hard-refresh. No service restart or database migration required.
 
+
+## Load template into an existing book (frontend only)
+
+Changed source: frontend/main.tsx, frontend/Templates.tsx, frontend/tr.json. Commit and push these changes, then in /opt/folio run git pull --ff-only and bash scripts/build-server.sh. Hard-refresh the browser. No backend restart or migration needed. Load template replaces settings; generate a new PDF to create an export with them.
+
+
+## Windowed workspace (frontend only)
+
+Changed source: frontend/main.tsx, frontend/Distances.tsx and frontend/style.css. After committing and pushing, run git pull --ff-only and bash scripts/build-server.sh in /opt/folio, then hard-refresh. No backend restart or migration required.
+

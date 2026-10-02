@@ -40,7 +40,7 @@ export function Distances({projectId,settings,load,renderControls}:{projectId?:s
   {error && <p role="alert">{t(error)} {t("Showing the last calculated geometry.")}</p>}
   {!!g.validation_warnings?.length&&<div className="distance-warning" role="alert"><strong>{t('Diagnostic only — this layout has validation warnings.')}</strong>{g.validation_warnings.map((v,i)=><p key={i}>{t(v)}</p>)}</div>}
   <div className="distance-workbench">
-  <svg className="distance-drawing" viewBox={`${left} ${H-(bottom+vh)} ${vw} ${vh}`} role="img" aria-label={t('Imposition dimension drawing')}>
+  <div className="distance-canvas" tabIndex={0} aria-label={t('Imposition dimension drawing')}><svg className="distance-drawing" viewBox={`${left} ${H-(bottom+vh)} ${vw} ${vh}`} role="img" aria-label={t('Imposition dimension drawing')}>
    <defs><marker id={arrow} viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#245fc0"/></marker></defs>
    <rect x={0} y={0} width={W} height={H} fill="white" stroke="#34445b" strokeWidth=".7"/>
    <rect x={s.margin} y={s.margin} width={Math.max(0,W-2*s.margin)} height={Math.max(0,H-2*s.margin)} fill="none" stroke="#7b8ca4" strokeDasharray="3 2" strokeWidth=".6"/>
@@ -50,14 +50,16 @@ export function Distances({projectId,settings,load,renderControls}:{projectId?:s
    <g stroke="#245fc0" strokeWidth=".7"><line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} markerStart={`url(#${arrow})`} markerEnd={`url(#${arrow})`}/>{[a,b].map((p,i)=><line key={i} x1={p[0]-(horizontal?0:3)} y1={p[1]-(horizontal?3:0)} x2={p[0]+(horizontal?0:3)} y2={p[1]+(horizontal?3:0)}/>)}</g>
    <g transform={`translate(${(a[0]+b[0])/2},${(a[1]+b[1])/2-font*1.6})`}><rect x={-font*4} y={-font} width={font*8} height={font*1.6} rx="2" fill="white" stroke="#b5c9e9" strokeWidth=".4"/><text textAnchor="middle" fontSize={font} fill="#245fc0">{index+1} · {fmt(m.value)} mm</text></g>
   </svg>
+  <p className="distance-legend">{t('Blue: trim boxes · Amber: maximum bleed envelope · Dashed: sheet margin')}</p>
+  <p>{t('Bleed envelopes show maximum spacing allowances, not added artwork. Gutters are additional spacing; trim gaps include bleed. Back offsets are shown in the back-side coordinate system.')}</p>
+  </div>
   <div className="distance-measurements" onFocusCapture={e=>{
    const label=(e.target as HTMLElement).getAttribute('aria-label');
    const aliases:Record<string,string>={[t('Book trim width')]:c.rotation===90?'Page height on sheet':'Page width on sheet',[t('Book trim height')]:c.rotation===90?'Page width on sheet':'Page height on sheet',[t('Crop marks')]:'Mark reserve',[t('Registration crosses')]:'Mark reserve',[t('Draw marks without reserving space')]:'Mark reserve'};
    const wanted=label?(aliases[label]||label):'';const i=measures.findIndex(v=>v.label===wanted||t(v.label)===wanted);if(i>=0)setSelected(i);
   }}>{renderControls(g)}<details className="calculated-distances"><summary>{t('Calculated distances')}</summary><p>{t('These measurements are calculated from your settings. Change dimensions, gutters or positions above to adjust them.')}</p>{measures.map((v,i)=><button key={v.label} className={`distance-measurement ${i===index?'selected':''}`} aria-pressed={i===index} onClick={()=>setSelected(i)}><span className="distance-number">{i+1}</span><span>{t(v.label)}</span><strong>{fmt(v.value)} mm</strong></button>)}</details></div>
   </div>
-  <p className="distance-legend">{t('Blue: trim boxes · Amber: maximum bleed envelope · Dashed: sheet margin')}</p>
-  <p>{t('Bleed envelopes show maximum spacing allowances, not added artwork. Gutters are additional spacing; trim gaps include bleed. Back offsets are shown in the back-side coordinate system.')}</p>
+
 
  </div>;
 }

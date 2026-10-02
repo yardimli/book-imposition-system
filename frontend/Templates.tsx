@@ -38,30 +38,31 @@ function Summary({s,defaults=false}:{s:Settings;defaults?:boolean}) {
  </div>;
 }
 
-export function TemplateDialog({mode,settings,defaultSettings,initialName,list,save,onClose,onSaved,onChoose}:{
- mode:'new'|'save';settings:Settings;defaultSettings:Settings;initialName:string;
+export function TemplateDialog({mode,settings,defaultSettings,initialName,list,save,onClose,onSaved,onChoose,onApply}:{
+ mode:'new'|'save'|'load';settings:Settings;defaultSettings:Settings;initialName:string;
  list:()=>Promise<Template[]>;save:(name:string,settings:Settings)=>Promise<unknown>;
- onClose:()=>void;onSaved:()=>void;onChoose:(id:string)=>void;
+ onClose:()=>void;onSaved:()=>void;onChoose:(id:string)=>void;onApply:(settings:Settings)=>void;
 }) {
  const dialog=useRef<HTMLDialogElement>(null);
  const [templates,setTemplates]=useState<Template[]>([]),[selected,setSelected]=useState('');
- const [name,setName]=useState(initialName),[loading,setLoading]=useState(mode==='new'),[saving,setSaving]=useState(false),[error,setError]=useState('');
+ const [name,setName]=useState(initialName),[loading,setLoading]=useState(mode!=='save'),[saving,setSaving]=useState(false),[error,setError]=useState('');
  const [retry,setRetry]=useState(0);
  useEffect(()=>{const el=dialog.current!;const prior=document.activeElement as HTMLElement|null;el.showModal();return()=>{el.close();prior?.focus();};},[]);
- useEffect(()=>{if(mode!=='new')return;let active=true;setLoading(true);setError('');list().then(v=>{if(active)setTemplates(v);}).catch(e=>{if(active)setError(e.message);}).finally(()=>{if(active)setLoading(false);});return()=>{active=false;};},[mode,retry]);
+ useEffect(()=>{if(mode==='save')return;let active=true;setLoading(true);setError('');list().then(v=>{if(active)setTemplates(v);}).catch(e=>{if(active)setError(e.message);}).finally(()=>{if(active)setLoading(false);});return()=>{active=false;};},[mode,retry]);
  const chosen=templates.find(v=>v.id===selected);
  return <dialog ref={dialog} className="template-dialog" aria-labelledby="template-title" onCancel={e=>{e.preventDefault();if(!saving)onClose();}}>
   <button className="modal-close icon-button" aria-label={t('Close')} disabled={saving} onClick={onClose}><X size={20}/></button>
-  <h2 id="template-title">{t(mode==='new'?'New project':'Save as template')}</h2>
-  <p>{t(mode==='new'?'Choose a settings template, then select your book PDF.':'Save the current book settings as a reusable named template.')}</p>
-  {mode==='new'?<>
+  <h2 id="template-title">{t(mode==='new'?'New project':mode==='load'?'Load template':'Save as template')}</h2>
+  <p>{t(mode==='new'?'Choose a settings template, then select your book PDF.':mode==='load'?'Replace this book’s settings with a saved template. Your PDF and existing exports stay unchanged.':'Save the current book settings as a reusable named template.')}</p>
+  {mode!=='save'?<>
    {loading?<div className="template-loading" role="status"><LoaderCircle className="animate-spin" size={22}/>{t('Loading templates…')}</div>:<>
-    <label className="field"><span>{t('Settings template')}</span><select value={selected} onChange={e=>setSelected(e.target.value)} autoFocus><option value="">{t('Default settings · detect book trim')}</option>{templates.map(v=><option key={v.id} value={v.id}>{v.name}</option>)}</select></label>
-    <Summary s={chosen?.settings||defaultSettings} defaults={!chosen}/>
-    <p className="template-note">{t('Templates keep their trim size and page selections. Each new PDF is inspected; mismatches remain visible for review. Automatic bleed is detected from the new file. Validation overrides are not reused.')}</p>
+    <label className="field"><span>{t('Settings template')}</span><select aria-label={t('Settings template')} value={selected} onChange={e=>setSelected(e.target.value)} autoFocus><option value="">{t(mode==='load'?'Select a saved template':'Default settings · detect book trim')}</option>{templates.map(v=><option key={v.id} value={v.id}>{v.name}</option>)}</select></label>
+    {(mode==='new'||chosen)&&<Summary s={chosen?.settings||defaultSettings} defaults={!chosen}/>}
+    {mode==='load'&&!templates.length&&!error&&<p>{t('No saved templates yet. Save a book’s settings as a template first.')}</p>}
+    <p className="template-note">{t(mode==='load'?'The template’s trim size and page selections are applied as saved. Review any warnings for this PDF, then generate a new export. Validation overrides are not reused.':'Templates keep their trim size and page selections. Each new PDF is inspected; mismatches remain visible for review. Automatic bleed is detected from the new file. Validation overrides are not reused.')}</p>
    </>}
    {error&&<div role="alert" className="template-error">{t(error)} <button className="text-link" onClick={()=>setRetry(v=>v+1)}>{t('Retry')}</button></div>}
-   <div className="template-actions"><button className="button secondary" onClick={onClose}>{t('Cancel')}</button><button className="button primary" disabled={loading||!!error} onClick={()=>onChoose(selected)}>{t('Choose PDF')}</button></div>
+   <div className="template-actions"><button className="button secondary" onClick={onClose}>{t('Cancel')}</button><button className="button primary" disabled={loading||!!error||(mode==='load'&&!chosen)} onClick={()=>{if(mode==='load'){if(chosen)onApply(chosen.settings);}else onChoose(selected);}}>{t(mode==='load'?'Apply template':'Choose PDF')}</button></div>
   </>:<form onSubmit={async e=>{e.preventDefault();setSaving(true);setError('');try{await save(name.trim(),settings);onSaved();}catch(e){setError((e as Error).message);}finally{setSaving(false);}}}>
    <label className="field"><span>{t('Template name')}</span><input value={name} onChange={e=>setName(e.target.value)} autoFocus required maxLength={160} disabled={saving}/></label>
    <Summary s={settings}/>
