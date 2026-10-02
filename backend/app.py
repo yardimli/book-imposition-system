@@ -14,6 +14,7 @@ from fastapi import FastAPI, Request, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
+from .filenames import normalize_filename_text
 from . import store
 from . import auth,config
 from .process_runner import run_pdf_task
@@ -148,6 +149,7 @@ def projects():
 
 @app.post('/api/projects',status_code=201)
 async def upload(request:Request,filename:str='interior.pdf',template_id:str|None=None):
+    filename=normalize_filename_text(filename)
     preset=template_settings(template_id) if template_id else None
     if len(filename)>255 or any(ord(c)<32 for c in filename):raise HTTPException(422,'Invalid filename.')
     if not filename.lower().endswith('.pdf'): raise HTTPException(422,'Choose a PDF file.')
@@ -195,7 +197,7 @@ class ProjectUpdate(BaseModel):
 def update_project(id:str,value:ProjectUpdate):
     get_project(id)
     with store.connect() as db:
-        db.execute('UPDATE projects SET name=?,settings=?,updated=? WHERE id=?',(value.name.strip() or 'Untitled',value.settings.model_dump_json(),store.now(),id))
+        db.execute('UPDATE projects SET name=?,settings=?,updated=? WHERE id=?',(normalize_filename_text(value.name).strip() or 'Untitled',value.settings.model_dump_json(),store.now(),id))
     return get_project(id)
 
 @app.delete('/api/projects/{id}')

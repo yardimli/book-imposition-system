@@ -285,3 +285,8 @@ Changed source: backend/app.py, frontend/Templates.tsx, frontend/main.tsx, front
 
 Changed source: frontend/main.tsx, frontend/i18n.tsx and frontend/style.css. Commit/push, pull on server and run bash scripts/build-server.sh. Hard-refresh. No additional service restart required for this UI change.
 
+
+## Filename encoding normalization (backend)
+
+Changed: backend/filenames.py, backend/store.py and backend/app.py. After commit/push and git pull --ff-only in /opt/folio, restart with sudo systemctl restart folio-api folio-worker and reload the browser. Existing project names and source filenames normalize when read; original PDFs and storage paths are unchanged. Previously generated exports retain their stored download names; regenerate for a corrected export name. No database migration required.
+

@@ -278,3 +278,9 @@ These pending items do not change retained exports or invent printer capabilitie
 
 - [x] Remove topbar, breadcrumb and sidebar profile card. Anchor New project, compact EN/TR language picker, service status, help and logout in sidebar-bottom. Preserve mobile navigation via editor-heading. Build and desktop/mobile browser checks passed.
 
+
+## Filename encoding normalization
+
+- [x] Conservatively repair CP437-decoded UTF-8 combining accents after letters and normalize filenames to NFC. Apply on upload, project rename, existing project reads and future imposed download names.
+- [x] Leave existing database names unchanged on read, preserve project IDs/PDF storage paths and original bytes. No broad encoding guesses for whole strings.
+- [x] Four filename regression tests pass (known Turkish corruption, valid multilingual names, legacy reads, upload/list/download round trip); three template tests also passed.

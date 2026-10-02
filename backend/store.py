@@ -5,6 +5,7 @@ import sqlite3
 from pathlib import Path
 from datetime import datetime, timezone
 from . import config
+from .filenames import normalize_filename_text
 
 # Never place private PDF files in Apache's document root.
 DATA = Path(config.value('FOLIO_DATA_DIR') or Path.home()/'.local'/'share'/'folio-imposition').resolve()
@@ -38,6 +39,9 @@ def init():
 def decode(row):
     if row is None: return None
     value=dict(row)
+    if 'filename' in value:
+        value['filename']=normalize_filename_text(value['filename'])
+        value['name']=normalize_filename_text(value['name'])
     for key in ('inspection','settings','plan','report','manifest'):
         if key in value and value[key] is not None: value[key]=json.loads(value[key])
     return value
