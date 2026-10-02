@@ -295,3 +295,27 @@ Changed: backend/filenames.py, backend/store.py and backend/app.py. After commit
 
 Changed source: frontend/main.tsx, frontend/style.css and frontend/tr.json. Commit/push, pull and run bash scripts/build-server.sh, then hard-refresh. Uses existing created/updated metadata; no backend changes.
 
+
+## Project last-updated fix (frontend + API)
+
+Changed: frontend/main.tsx and backend/app.py; regression test tests/test_project_updates.py. After committing/pushing: git pull --ff-only, bash scripts/build-server.sh, sudo systemctl restart folio-api, then hard-refresh. Existing timestamps cannot be reconstructed; this prevents future changes caused only by opening projects.
+
+
+## Single current output per project (frontend + API + worker)
+
+Changed: frontend/main.tsx, backend/app.py, backend/worker.py, and new backend/retention.py. After commit/push, run git pull --ff-only and bash scripts/build-server.sh in /opt/folio, then sudo systemctl restart folio-api folio-worker. Hard-refresh.
+
+The worker consolidates existing export histories on startup: older generated PDFs/manifests are permanently removed, retaining the newest completed output and any current attempt. Original uploads and calibration sheets remain. A failed/cancelled rebuild keeps the last usable output. No database migration required.
+
+
+## In-app Job log (frontend + API + worker)
+
+Changed: backend/store.py, backend/app.py, backend/worker.py; new backend/job_logs.py; frontend/main.tsx, frontend/tr.json, frontend/style.css; new frontend/JobLog.tsx. After commit/push, run git pull --ff-only, bash scripts/build-server.sh, and sudo systemctl restart folio-api folio-worker in /opt/folio. Hard-refresh.
+
+The job_events table/index is created automatically at startup. Open Job log in the footer after generation. Previous generic failures have no captured traceback; regenerate after deployment to record the cause. This dialog shows job-scoped sanitized diagnostics, not unrestricted server log files. Logs follow job retention.
+
+
+## Inline layout warnings (frontend only)
+
+Changed: frontend/main.tsx and frontend/style.css. Commit/push, pull and run bash scripts/build-server.sh, then hard-refresh. No service restart required for this UI change.
+

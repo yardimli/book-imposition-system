@@ -435,5 +435,10 @@
   "Sort projects": "Projeleri sırala",
   "Sort by upload date": "Yükleme tarihine göre sırala",
   "Sort by last update": "Son güncellemeye göre sırala",
-  "Unknown date": "Bilinmeyen tarih"
+  "Unknown date": "Bilinmeyen tarih",
+  "Job log": "İşlem günlüğü",
+  "Job": "İşlem",
+  "Loading job log…": "İşlem günlüğü yükleniyor…",
+  "Detailed logs were not recorded for this job. Generate again after updating the service to capture diagnostics.": "Bu işlem için ayrıntılı günlük kaydedilmedi. Tanılama bilgilerini kaydetmek için servisi güncelledikten sonra yeniden oluşturun.",
+  "PDF processing failed. Open Job log for details.": "PDF işleme başarısız oldu. Ayrıntılar için İşlem günlüğünü açın."
 }

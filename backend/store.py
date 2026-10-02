@@ -34,6 +34,11 @@ def init():
             id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
             created TEXT NOT NULL, status TEXT NOT NULL, progress INTEGER NOT NULL DEFAULT 0,
             settings TEXT NOT NULL, plan TEXT NOT NULL, error TEXT, report TEXT, manifest TEXT);
+        CREATE TABLE IF NOT EXISTS job_events (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            job_id TEXT NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
+            created TEXT NOT NULL, level TEXT NOT NULL, message TEXT NOT NULL);
+        CREATE INDEX IF NOT EXISTS job_events_job ON job_events(job_id,id);
         ''')
 
 def decode(row):

@@ -160,3 +160,12 @@ html,body,#root{height:100%;margin:0;overflow:hidden}
 .project-sort button:hover{background:#26364d;color:#e4edfb}
 .project-sort button.active{background:#30435e;color:#d4e4fc}
 .project-date-group h3{position:sticky;top:0;z-index:1;background:#172233;margin:0;padding:9px 12px 5px;font-size:9px;font-weight:500;color:#8193ad}
+
+.job-log{font-size:12px;line-height:1.6}.job-log>p{margin:10px 0;overflow-wrap:anywhere}.job-log li{padding:10px 0;border-top:1px solid #e4eaf2}.job-log small{color:#7c8ca4}.job-log pre{white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.6 monospace;margin:5px 0}
+
+/* Warnings share the compact, wrapping hints line. */
+.preview-information .preview-hints .layout-error{display:inline;margin:0;padding:0;border:0;border-radius:0;background:none;color:#92602a;font-size:inherit;line-height:inherit}
+.preview-hints .layout-error::before,.preview-hints .inline-warning-detail::before{content:" ";white-space:pre}
+.preview-hints .layout-error svg{display:inline-block;width:13px;height:13px;vertical-align:-2px;margin:0 4px 0 3px}
+.preview-hints .layout-error strong{font-weight:700}
+.preview-hints .layout-error .text-link{display:inline;font-size:inherit;text-decoration:underline}

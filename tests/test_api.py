@@ -60,14 +60,16 @@ def test_v2_snapshots_and_legacy_downloads(tmp_path,monkeypatch):
             f=client.get('/api/jobs/'+j['id']+'/file')
             assert 'Türkçe Kitap_BookCoverZone_IMPOSITION.pdf' in unquote(f.headers['content-disposition'])
         client.put(f'/api/projects/{id}',json={'name':'Renamed','settings':s}).raise_for_status()
-        old=client.get('/api/jobs/'+jobs[0]['id']+'/file')
+        assert client.get('/api/jobs/'+jobs[0]['id']+'/file').status_code==404
+        assert len(client.get(f'/api/projects/{id}/jobs').json())==1
+        old=client.get('/api/jobs/'+jobs[-1]['id']+'/file')
         assert 'Türkçe Kitap_BookCoverZone_IMPOSITION.pdf' in unquote(old.headers['content-disposition'])
-        assert jobs[0]['manifest']['download_filename']=='Türkçe Kitap_BookCoverZone_IMPOSITION.pdf'
+        assert jobs[-1]['manifest']['download_filename']=='Türkçe Kitap_BookCoverZone_IMPOSITION.pdf'
         # Old raw settings and old export naming remain supported without source changes.
         legacy={k:v for k,v in s.items() if k not in ('schema_version',)}
         with store.connect() as db:
             db.execute('UPDATE projects SET settings=? WHERE id=?',(json.dumps(legacy),id))
-            plan={k:v for k,v in jobs[0]['plan'].items() if k!='download_filename'}
-            db.execute('UPDATE jobs SET plan=? WHERE id=?',(json.dumps(plan),jobs[0]['id']))
+            plan={k:v for k,v in jobs[-1]['plan'].items() if k!='download_filename'}
+            db.execute('UPDATE jobs SET plan=? WHERE id=?',(json.dumps(plan),jobs[-1]['id']))
         assert client.get(f'/api/projects/{id}').status_code==200
-        assert 'interior-' in client.get('/api/jobs/'+jobs[0]['id']+'/file').headers['content-disposition']
+        assert 'interior-' in client.get('/api/jobs/'+jobs[-1]['id']+'/file').headers['content-disposition']

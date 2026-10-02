@@ -195,9 +195,15 @@ class ProjectUpdate(BaseModel):
 
 @app.put('/api/projects/{id}')
 def update_project(id:str,value:ProjectUpdate):
-    get_project(id)
+    name=normalize_filename_text(value.name).strip() or 'Untitled'
     with store.connect() as db:
-        db.execute('UPDATE projects SET name=?,settings=?,updated=? WHERE id=?',(normalize_filename_text(value.name).strip() or 'Untitled',value.settings.model_dump_json(),store.now(),id))
+        db.execute('BEGIN IMMEDIATE')
+        row=db.execute('SELECT * FROM projects WHERE id=?',(id,)).fetchone()
+        if not row:raise HTTPException(404,'Project not found')
+        current=store.decode(row)
+        saved=Settings.model_validate(current['settings']).model_dump()
+        if name!=current['name'] or value.settings.model_dump()!=saved:
+            db.execute('UPDATE projects SET name=?,settings=?,updated=? WHERE id=?',(name,value.settings.model_dump_json(),store.now(),id))
     return get_project(id)
 
 @app.delete('/api/projects/{id}')
@@ -248,10 +254,10 @@ def generate(id:str,s:Settings):
         if active: return get_job(active['id'])
         if db.execute("SELECT COUNT(*) FROM jobs WHERE status IN ('queued','running','cancelling')").fetchone()[0]>=20:
             raise HTTPException(429,'The export queue is full. Wait for existing jobs to finish.')
-        if db.execute('SELECT COUNT(*) FROM jobs WHERE project_id=?',(id,)).fetchone()[0]>=200:
-            raise HTTPException(409,'This project has reached its 200-export limit.')
         jobid=uuid.uuid4().hex
         db.execute('INSERT INTO jobs (id,project_id,created,status,settings,plan) VALUES (?,?,?,?,?,?)',(jobid,id,store.now(),'queued',s.model_dump_json(),json.dumps(plan)))
+    from .job_logs import event
+    event(jobid,'info','Generation queued.')
     return get_job(jobid)
 
 @app.get('/api/projects/{id}/jobs')
@@ -264,6 +270,15 @@ def list_jobs(id:str):
 
 @app.get('/api/jobs/{id}')
 def read_job(id:str): return get_job(id)
+
+@app.get('/api/jobs/{id}/logs')
+def job_logs(id:str):
+    job=get_job(id)
+    from .job_logs import safe_message
+    with store.connect() as db:
+        entries=[dict(r) for r in db.execute('SELECT id,created,level,message FROM job_events WHERE job_id=? ORDER BY id',(id,))]
+    for entry in entries:entry['message']=safe_message(entry['message'])
+    return {'status':job['status'],'progress':job['progress'],'error':safe_message(job['error']) if job['error'] else None,'entries':entries}
 
 @app.post('/api/jobs/{id}/cancel')
 def cancel(id:str):

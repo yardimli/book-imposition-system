@@ -309,3 +309,25 @@ See todo-v0.2.md for the current detailed completion checklist and retained prod
 
 - [x] Add compact calendar/clock sort buttons beside YOUR PROJECTS for upload date and last update. Show newest first, group by local calendar date with EN/TR date labels, and remember sort preference. Build and browser verified both modes against existing dates.
 
+
+## Last-updated reflects real edits
+
+- [x] Track saved frontend drafts so opening, reopening, switching and reloading projects do not autosave; flush actual edits before switching. Ignore UI language in the draft comparison.
+- [x] Backend compares normalized names and validated settings inside a transaction; identical PUT requests preserve updated timestamps.
+- [x] Eight related API regression tests and frontend build passed. Browser confirmed opening/switching/reloading preserves the timestamp, while a rename saves and updates it; QA name restored.
+
+## One current output per project
+
+- [x] Remove Exports/history UI. Footer Download PDF uses the latest completed PDF regardless of changed settings and appears after generation or project reopening. Keep current manifest download in inspection dialog.
+- [x] Worker retains the latest usable imposed PDF and its manifest, replacing old terminal jobs/files after successful generation. Failed/cancelled attempts retain the previous good PDF; active jobs and source/calibration files are preserved. Remove obsolete 200-export limit.
+- [x] Worker startup and periodic cleanup consolidate existing histories and retry locked-file removal. Pending/current-attempt metadata may coexist with the single completed output.
+- [x] Five retention/API/timestamp tests and production build pass. Browser generated a replacement, verified changed footer download and persistence after reload; disk/database check confirmed one completed QA output and preserved original PDF.
+
+## In-app job diagnostics
+
+- [x] Add footer Job log button and an HTML dialog showing the latest attempt's status, progress, timestamped processing steps and sanitized failure details. Poll active jobs; show an explicit legacy-job notice when no detailed log was recorded.
+- [x] Persist bounded job events in SQLite with cascading cleanup, expose authenticated /api/jobs/{id}/logs, and record queue/start/compose/manifest/completion, cancellation and exception details. Redact configured secrets and private paths; keep raw server logs private.
+- [x] Six API/log/retention tests and production build pass. Browser verified legacy notice and new successful generation with five logged processing steps. Simulated failure tests verify exception details and redaction.
+
+- [x] Move layout-error messages into preview-hints as inline bold text with exclamation icons, including centre-cross, validation, import and legacy notices. Preserve alert/status semantics and legacy upgrade action. Build and browser styling checks passed.
+
