@@ -323,3 +323,7 @@ Changed: frontend/main.tsx and frontend/style.css. Commit/push, pull and run bas
 ## PrintReady branding
 
 The app is now PrintReady; the existing logo is unchanged. Rebuild the frontend and restart folio-api and folio-worker after pulling the update. New exports use `<BookName>_PrintReady_IMPOSITION.pdf`; existing exports retain their saved filenames until regenerated. Deployment paths and service names are unchanged.
+
+## Structural warning exports
+
+Rebuild the frontend and restart folio-api and folio-worker. Syntax warnings no longer block completed output; diagnostics remain in Job log and the manifest, and the UI warns that the result may be broken. Regenerate previously failed jobs. Fatal processing and geometry errors still block export.

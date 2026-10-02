@@ -314,3 +314,10 @@ These pending items do not change retained exports or invent printer capabilitie
 
 - [x] Rename visible app/service branding and PDF producer/calibration labels to PrintReady, preserving the existing logo, favicon, service identifiers and deployment paths. New exports use _PrintReady_IMPOSITION.pdf.
 - [x] Production build and 37 filename/API/workflow tests passed; verified logo asset hashes unchanged.
+
+## Export with structural warnings
+
+- [x] Continue export for returned PDF syntax warnings; preserve fatal open/read, page-count and sheet-size checks. Persist sanitized diagnostics in report/manifest and Job log, with an English/Turkish risk warning in both preview modes and inspection dialog.
+- [x] 35 regression tests and production build passed. Attached 65-page math PDF generated 18 output pages on 285 x 441 mm sheets, preserving 12 structural warnings; geometry verified.
+
+- [x] Let the project-name input fill the editor-title text area; remove fixed input width caps and allow the inner flex item to grow/shrink.

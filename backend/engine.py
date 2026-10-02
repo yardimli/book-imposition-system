@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field, ConfigDict
 from typing import Literal, Annotated
 
 PT = 72 / 25.4
-VERSION = '0.2.5'
+VERSION = '0.2.6'
 
 def calibration_pdf(target:Path,s:'Settings'):
     """Separate two-sided ruler/target sheet; never insert into production output."""
@@ -298,10 +298,14 @@ def compose(source:Path,target:Path,s:Settings,info:dict,plan:dict,cancelled=lam
                     if abs((box[2]-box[0])/PT-s.sheet_w)>.001 or abs((box[3]-box[1])/PT-s.sheet_h)>.001:
                         raise ValueError('Output sheet-size verification failed.')
                 problems=check.check_pdf_syntax()
-                if problems: raise ValueError('Output structural verification failed: '+'; '.join(problems[:3]))
+                # Recoverable syntax diagnostics do not prevent the user from exporting.
+                # Opening/reading failures and geometry/count checks above remain fatal.
+                from .job_logs import safe_message
+                structural_warnings=[safe_message(problem) for problem in problems]
             if cancelled(): raise InterruptedError('Job cancelled')
             temp.replace(target)
         finally:
             temp.unlink(missing_ok=True)
     return dict(sheet_w=s.sheet_w,sheet_h=s.sheet_h,dimension_tolerance_mm=.001,pages=len(plan['sides']),
-        geometry_verified=True,pdfx_validated=False,sha256=digest(target),size=target.stat().st_size)
+        geometry_verified=True,structural_warnings=structural_warnings,
+        structural_warning_count=len(structural_warnings),pdfx_validated=False,sha256=digest(target),size=target.stat().st_size)

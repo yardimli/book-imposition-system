@@ -44,6 +44,12 @@ def execute_job(id):
         event(id,'info',f"Composing PDF: {project['inspection']['page_count']} source pages; {job['settings']['sheet_w']} x {job['settings']['sheet_h']} mm sheet.")
         output=directory/f'{id}.pdf'
         report=compose(directory/'source.pdf',output,Settings(**job['settings']),project['inspection'],job['plan'],cancelled,progress)
+        if report.get('structural_warnings'):
+            event(id,'warning','PDF generated with structural warnings. The result may be broken or print incorrectly. Review every page and print a proof before production. Open Job log for details.')
+            for diagnostic in report['structural_warnings'][:20]:
+                event(id,'warning',diagnostic)
+            if len(report['structural_warnings'])>20:
+                event(id,'warning','Additional structural warnings are recorded in the job manifest.')
         event(id,'info','PDF composition finished. Writing reproducibility manifest.')
         manifest=dict(engine=VERSION,python=platform.python_version(),pikepdf=version('pikepdf'),
             source_sha256=project['inspection']['sha256'],source_filename=project['filename'],created=job['created'],
