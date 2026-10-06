@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field, ConfigDict
 from typing import Literal, Annotated
 
 PT = 72 / 25.4
-VERSION = '0.2.6'
+VERSION = '0.2.7'
 
 def calibration_pdf(target:Path,s:'Settings'):
     """Separate two-sided ruler/target sheet; never insert into production output."""
@@ -167,9 +167,15 @@ def inspect_pdf(path: Path):
                 try:pages.append(page_geometry(page))
                 except ValueError as exc:raise ValueError(f'Page {number}: {exc}') from exc
             first=pages[0]
-            if any(abs(p['width']-first['width'])>.1 or abs(p['height']-first['height'])>.1 for p in pages):
-                raise ValueError('Mixed trim sizes are not supported. Export single pages at one consistent trim size.')
+            mismatched=[i+1 for i,p in enumerate(pages) if abs(p['width']-first['width'])>.1 or abs(p['height']-first['height'])>.1]
             warnings=[]
+            mixed_trim=bool(mismatched)
+            trim_w=max(p['width'] for p in pages) if mixed_trim else first['width']
+            trim_h=max(p['height'] for p in pages) if mixed_trim else first['height']
+            if mismatched:
+                sizes=sorted({(round(pages[i-1]['width'],3),round(pages[i-1]['height'],3)) for i in mismatched})
+                dimensions='; '.join(f'{w:.3f} × {h:.3f} mm' for w,h in sizes[:8])
+                warnings.append(f"MIXED_TRIM_ACCEPTED|{first['width']:.3f} × {first['height']:.3f} mm|{page_ranges(mismatched)}|{dimensions}|{trim_w:.3f} × {trim_h:.3f} mm")
             normalizations=[dict(page=i+1,changes=g['box_changes']) for i,g in enumerate(pages) if g['box_changes']]
             if normalizations:
                 affected=page_ranges([v['page'] for v in normalizations])
@@ -187,7 +193,7 @@ def inspect_pdf(path: Path):
             if not all(p['explicit'] for p in pages): warnings.append('Some pages have no explicit TrimBox/BleedBox pair. Automatic bleed is 0 mm; no bleed artwork is invented.')
             if all('/TrimBox' not in p.obj for p in pdf.pages): warnings.append('No explicit TrimBox: the CropBox is used as trim. Upload a PDF with a TrimBox if the page includes bleed or printer marks.')
             warnings.append('Color and source objects are preserved. This inspection is not PDF/X certification or a check of image sharpness.')
-            return dict(inspection_version=2,box_normalizations=normalizations,annotation_summary=dict(types=annotations,pages=sorted(set(annot_pages)),form_fields=field_count),page_count=len(pages),trim_w=round(first['width'],4),trim_h=round(first['height'],4),
+            return dict(inspection_version=3,mixed_trim=mixed_trim,box_normalizations=normalizations,annotation_summary=dict(types=annotations,pages=sorted(set(annot_pages)),form_fields=field_count),page_count=len(pages),trim_w=round(trim_w,4),trim_h=round(trim_h,4),
                 detected_bleed=round(min(p['declared'] for p in pages),4),available_bleed=round(min(p['available'] for p in pages),4),
                 explicit_bleed=all(p['explicit'] for p in pages),edge_pages=[{'available':p['available_edges'],'declared':p['declared_edges']} for p in pages],warnings=warnings,sha256=digest(path),size=path.stat().st_size)
     except pikepdf.PasswordError as e: raise ValueError('Password-protected PDF: upload an unlocked copy.') from e
@@ -271,7 +277,12 @@ def compose(source:Path,target:Path,s:Settings,info:dict,plan:dict,cancelled=lam
                         l,bo,r,t=[v*PT/g['unit'] for v in raw]
                     else:l=bo=r=t=b*PT/g['unit']
                     form.BBox=pikepdf.Array([x0-l,y0-bo,x1+r,y1+t])
-                    form.Matrix=pikepdf.Array(matrix_for_page(g)); cache[number]=form
+                    matrix=matrix_for_page(g)
+                    if info.get('mixed_trim'):
+                        # Centre each original trim within the common largest-page envelope.
+                        matrix[4]+=(info['trim_w']-g['width'])*PT/2
+                        matrix[5]+=(info['trim_h']-g['height'])*PT/2
+                    form.Matrix=pikepdf.Array(matrix); cache[number]=form
                 name=f'/P{number}'; out.obj.Resources.XObject[name]=cache[number]
                 x=slot['x']*PT; y=slot['y']*PT
                 mat={0:[1,0,0,1,x,y],90:[0,1,-1,0,x+s.trim_h*PT,y],
@@ -307,5 +318,5 @@ def compose(source:Path,target:Path,s:Settings,info:dict,plan:dict,cancelled=lam
         finally:
             temp.unlink(missing_ok=True)
     return dict(sheet_w=s.sheet_w,sheet_h=s.sheet_h,dimension_tolerance_mm=.001,pages=len(plan['sides']),
-        geometry_verified=True,structural_warnings=structural_warnings,
+        geometry_verified=True,mixed_trim=bool(info.get('mixed_trim')),source_warnings=info.get('warnings',[]),structural_warnings=structural_warnings,
         structural_warning_count=len(structural_warnings),pdfx_validated=False,sha256=digest(target),size=target.stat().st_size)

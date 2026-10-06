@@ -442,5 +442,7 @@
   "Detailed logs were not recorded for this job. Generate again after updating the service to capture diagnostics.": "Bu işlem için ayrıntılı günlük kaydedilmedi. Tanılama bilgilerini kaydetmek için servisi güncelledikten sonra yeniden oluşturun.",
   "PDF processing failed. Open Job log for details.": "PDF işleme başarısız oldu. Ayrıntılar için İşlem günlüğünü açın.",
   "PDF generated with structural warnings. The result may be broken or print incorrectly. Review every page and print a proof before production. Open Job log for details.": "PDF yapısal uyarılarla oluşturuldu. Sonuç bozuk olabilir veya hatalı basılabilir. Üretimden önce her sayfayı inceleyin ve bir prova baskısı alın. Ayrıntılar için İş günlüğünü açın.",
-  "Best fit": "En iyi sığdır"
+  "Best fit": "En iyi sığdır",
+  "Upload timed out. Refresh the project list before retrying.": "Yükleme zaman aşımına uğradı. Yeniden denemeden önce proje listesini yenileyin.",
+  "Upload cancelled.": "Yükleme iptal edildi."
 }

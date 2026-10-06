@@ -327,3 +327,7 @@ The app is now PrintReady; the existing logo is unchanged. Rebuild the frontend 
 ## Structural warning exports
 
 Rebuild the frontend and restart folio-api and folio-worker. Syntax warnings no longer block completed output; diagnostics remain in Job log and the manifest, and the UI warns that the result may be broken. Regenerate previously failed jobs. Fatal processing and geometry errors still block export.
+
+## Mixed trim uploads
+
+Rebuild frontend and restart folio-api and folio-worker. Previously rejected mixed-size PDFs can be uploaded again. Largest page dimensions define the common layout, with smaller pages centred without scaling and an explicit warning.

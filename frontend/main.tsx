@@ -283,8 +283,10 @@ function App({ onLogout }: {
     const [projectSort,setProjectSort]=useState<'created'|'updated'>(()=>localStorage.getItem('folio-project-sort')==='created'?'created':'updated');
     const [projects, setProjects] = useState<Project[]>([]), [project, setProject] = useState<Project | null>(null), [settings, setSettings] = useState<Settings>(DEFAULT);
     const [distanceError,setDistanceError]=useState('');
+    const errorHint=useRef<HTMLSpanElement>(null);
     const [pageError,setPageError]=useState(''),[overlayError,setOverlayError]=useState('');
     const [layout, setLayout] = useState<Layout | null>(null), [layoutError, setLayoutError] = useState(''), [error, setError] = useState(''), [notice, setNotice] = useState('');
+    useEffect(()=>{if(error){const timer=setTimeout(()=>{const hint=errorHint.current;const panel=hint?.closest('.preview-information');if(panel&&hint)panel.scrollTop=hint.offsetTop-(panel as HTMLElement).offsetTop;hint?.focus({preventScroll:true});},0);return()=>clearTimeout(timer);}},[error]);
     const [jobs, setJobs] = useState<Job[]>([]), [job, setJob] = useState<Job | null>(null), [pdf, setPdf] = useState<pdfjs.PDFDocumentProxy | null>(null);
     const [distanceView,setDistanceView]=useState(true);
     const [pdfLoading, setPdfLoading] = useState(false);
@@ -383,7 +385,7 @@ function App({ onLogout }: {
             throw new Error('Please choose a PDF file.');
         if (file.size > 200 * 1024 * 1024)
             throw new Error('Maximum PDF size is 200 MB.');
-        const p = await new Promise<Project>((resolve, reject) => { const xhr = new XMLHttpRequest(); xhr.open('POST', url('/api/projects', { filename: file.name, ...(uploadTemplate.current ? {template_id:uploadTemplate.current}: {}) })); xhr.setRequestHeader('Content-Type', 'application/pdf'); xhr.setRequestHeader('X-Folio-Request', '1'); xhr.setRequestHeader('X-CSRF-Token', csrfToken); xhr.upload.onprogress = e => { if (e.lengthComputable)
+        const p = await new Promise<Project>((resolve, reject) => { const xhr = new XMLHttpRequest(); xhr.open('POST', url('/api/projects', { filename: file.name, ...(uploadTemplate.current ? {template_id:uploadTemplate.current}: {}) })); xhr.timeout=180000; xhr.ontimeout=()=>reject(new Error('Upload timed out. Refresh the project list before retrying.')); xhr.onabort=()=>reject(new Error('Upload cancelled.')); xhr.setRequestHeader('Content-Type', 'application/pdf'); xhr.setRequestHeader('X-Folio-Request', '1'); xhr.setRequestHeader('X-CSRF-Token', csrfToken); xhr.upload.onprogress = e => { if (e.lengthComputable)
             setUploadPercent(Math.round(e.loaded / e.total * 100)); }; xhr.onload = () => { if (xhr.status === 401)
             window.dispatchEvent(new Event('folio-auth-expired')); let data; try {
             data = JSON.parse(xhr.responseText);
@@ -507,7 +509,7 @@ function App({ onLogout }: {
       <div className="sheet-navigation"><button className="icon-button" aria-label={t("Previous sheet")} disabled={!pdf || sheet <= 1} onClick={() => setSheet(s => s - 1)}><ChevronLeft size={17}/></button><span>{pdf ? <>{t("Sheet")}<strong>{sheet}</strong>{t("of")} {totalSheets}</> : <>{t("Sheet")}<strong>{t("\u2014")}</strong>{t("of \u2014")}</>}</span><button className="icon-button" aria-label={t("Next sheet")} disabled={!pdf || sheet >= totalSheets} onClick={() => setSheet(s => s + 1)}><ChevronRight size={17}/></button></div>
       <div className="preview-information" tabIndex={0} aria-label={t("PDF inspection & print instructions")}><div className="preview-summary"><div><Grid2X2 size={18}/><span><strong>{metrics ? metrics.selected.nup : '—'} {t("pages")}</strong><small>{t("per printed side")}</small></span></div><div><Layers size={18}/><span><strong>{metrics ? metrics.sheets : '—'} {t("sheets")}</strong><small>{t("physical sheets")}</small></span></div><div><Copy size={18}/><span><strong>{metrics ? metrics.blanks : '—'} {t("blanks")}</strong><small>{t("padding included")}</small></span></div></div>
       <div className="preview-hints">{!setupView && (pageError||overlayError) && <span className="layout-error" role="alert"><AlertCircle size={13}/><strong>{t(pageError||overlayError)}</strong></span>}
-      {error && <span className="layout-error" role="alert"><AlertCircle size={13}/><strong>{t(error)}</strong> <button className="icon-button hint-dismiss" aria-label={t("Dismiss error")} onClick={()=>setError('')}><X size={13}/></button></span>}
+      {error && <span ref={errorHint} tabIndex={-1} className="layout-error" role="alert"><AlertCircle size={13}/><strong>{t(error)}</strong> <button className="icon-button hint-dismiss" aria-label={t("Dismiss error")} onClick={()=>setError('')}><X size={13}/></button></span>}
       {notice && <span className="hint-info" role="status"><CheckCircle2 size={13}/>{t(notice)}</span>}
       {pdfLoading && <span className="hint-info" role="status"><LoaderCircle size={13} className="animate-spin"/>{t("Loading PDF preview…")}</span>}
       {stale && job?.status==='complete' && <span className="layout-error" role="status"><AlertCircle size={13}/><strong>{t("Settings changed. Showing the previous export. Generate again to update.")}</strong></span>}
@@ -517,7 +519,7 @@ function App({ onLogout }: {
       {settings.center_cross && <span className="layout-error" role="status"><AlertCircle size={13} aria-hidden="true"/><strong>{t('Centre cross may overlap artwork. Check the preview before printing.')}</strong></span>}
       {job?.plan.validation_overridden && <span className="layout-error" role="alert"><AlertCircle size={13} aria-hidden="true"/><strong>{t("Validation overridden: high chance of unusable or unexpected results. Content may be clipped or overlap. Missing bleed is limited to available source artwork. No scaling is applied. Check a physical proof before production.")}</strong>{job.plan.validation_warnings?.filter((w,i,all)=>all.indexOf(w)===i && t(w)!==t(layoutError)).map((w,i)=><span className="inline-warning-detail" key={i}><AlertCircle size={13} aria-hidden="true"/><strong>{t(w)}</strong></span>)}</span>}
       {layoutError && <span className="layout-error" role="alert"><AlertCircle size={13} aria-hidden="true"/><strong>{t(layoutError)}</strong></span>}
-      {project?.inspection.warnings.filter(w=>w.startsWith('BOX_NORMALIZED|')||w.startsWith('ANNOTATIONS_OMITTED|')).map((w,i)=><span key={'import-'+i} className="layout-error" role="status"><AlertCircle size={13} aria-hidden="true"/><strong>{t(w)}</strong></span>)}
+      {project?.inspection.warnings.filter(w=>w.startsWith('BOX_NORMALIZED|')||w.startsWith('ANNOTATIONS_OMITTED|')||w.startsWith('MIXED_TRIM_ACCEPTED|')).map((w,i)=><span key={'import-'+i} className="layout-error" role="status"><AlertCircle size={13} aria-hidden="true"/><strong>{t(w)}</strong></span>)}
       </div>
       </div>
      </div>

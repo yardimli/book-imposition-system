@@ -351,3 +351,8 @@ See todo-v0.2.md for the current detailed completion checklist and retained prod
 - [x] Remove Calculated distances list and numbered arrow prefixes. Show four sheet-margin/mark-reserve arrows and all gutter intervals when the corresponding field is focused; preserve selected measurement by name as the grid changes.
 
 - [x] Replace fixed-size Normal preview with default Best fit: observe available stage width/height and labels, maximize the complete sheet without preview scrolling, and recalculate on panel/window changes. Retain optional Fit width.
+
+- [x] Explain mixed-trim upload rejection with page ranges, dimensions and tolerance (EN/TR); scroll/focus editor errors into view in preview-hints, and handle upload timeout/abort.
+
+- [x] Accept mixed trim PDFs with detailed bilingual warnings. Use largest displayed width/height as common layout envelope and centre smaller source pages without scaling; retain original upload and record source warnings in export report.
+- [x] 37 regression tests and production build passed; supplied 65-page PDF inspected successfully and generated 18 imposed sides with mixed-trim warnings and verified sheet geometry.
