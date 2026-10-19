@@ -151,16 +151,8 @@ def inspect_pdf(path: Path):
         with pikepdf.open(path) as pdf:
             if pdf.is_encrypted: raise ValueError('Encrypted PDFs are not supported. Upload an unlocked copy.')
             if len(pdf.objects)>200000:raise ValueError('The PDF exceeds the supported object complexity limit.')
-            # A finished print interior should have no executable actions, attachments,
-            # external-file streams. Static annotations are accepted but omitted from output.
-            for obj in pdf.objects:
-                if isinstance(obj,(pikepdf.Dictionary,pikepdf.Stream)):
-                    if any(k in obj for k in ('/JS','/JavaScript','/OpenAction','/AA','/EmbeddedFiles','/RichMediaContent','/XFA','/AF')):
-                        raise ValueError('This PDF contains active actions or attachments. Export a static print PDF first.')
-                    if obj.get('/S') in (pikepdf.Name('/Launch'),pikepdf.Name('/JavaScript'),pikepdf.Name('/SubmitForm'),pikepdf.Name('/ImportData'),pikepdf.Name('/GoToR')):
-                        raise ValueError('Active PDF actions are not supported. Export a static print PDF.')
-                    if obj.get('/Type') in (pikepdf.Name('/EmbeddedFile'),pikepdf.Name('/Filespec')) or (isinstance(obj,pikepdf.Stream) and '/F' in obj):
-                        raise ValueError('Embedded or external file references are not supported.')
+            from .pdf_safety import inspect_passive_metadata
+            metadata_warnings=inspect_passive_metadata(pdf)
             if not 1 <= len(pdf.pages) <= 10000: raise ValueError('Upload a PDF with 1–10,000 pages.')
             pages=[]
             for number,page in enumerate(pdf.pages,1):
@@ -168,7 +160,7 @@ def inspect_pdf(path: Path):
                 except ValueError as exc:raise ValueError(f'Page {number}: {exc}') from exc
             first=pages[0]
             mismatched=[i+1 for i,p in enumerate(pages) if abs(p['width']-first['width'])>.1 or abs(p['height']-first['height'])>.1]
-            warnings=[]
+            warnings=list(metadata_warnings)
             mixed_trim=bool(mismatched)
             trim_w=max(p['width'] for p in pages) if mixed_trim else first['width']
             trim_h=max(p['height'] for p in pages) if mixed_trim else first['height']

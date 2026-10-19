@@ -331,3 +331,6 @@ Rebuild the frontend and restart folio-api and folio-worker. Syntax warnings no 
 ## Mixed trim uploads
 
 Rebuild frontend and restart folio-api and folio-worker. Previously rejected mixed-size PDFs can be uploaded again. Largest page dimensions define the common layout, with smaller pages centred without scaling and an explicit warning.
+
+## Passive metadata and upload errors
+Pull all backend/frontend files including backend/pdf_safety.py, rebuild, and restart folio-api and folio-worker. Retry previously rejected uploads. C2PA metadata and opening-view settings are accepted with warnings and omitted from output. Other attachments and executable actions remain blocked. Upload errors now open a dialog.

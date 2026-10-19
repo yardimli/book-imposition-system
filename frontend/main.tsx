@@ -296,6 +296,7 @@ function App({ onLogout }: {
     const [previewZoom, setPreviewZoom] = useState<'normal' | 'width'>('normal');
     const [mobileMenu, setMobileMenu] = useState(false), [help, setHelp] = useState(false), [deleting, setDeleting] = useState(false);
     const [templateMode,setTemplateMode] = useState<'new'|'save'|'load'|null>(null);
+    const [uploadFailure,setUploadFailure]=useState<{name:string;message:string}|null>(null);
     const uploadTemplate = useRef('');
     const fileInput = useRef<HTMLInputElement>(null);
     const projectRef = useRef<string | null>(null);
@@ -380,7 +381,7 @@ function App({ onLogout }: {
         setSettings(s=>({...s,...next,grid_mode:'manual',cols:xs.length,rows:ys.length,
             orientation:c ? (c.rotation===90?'rotated':'upright') : s.orientation,layout:'auto'}));
     }
-    async function upload(file: File) { setUploading(true); setUploadPercent(0); setError(''); try {
+    async function upload(file: File) { setUploadFailure(null); setUploading(true); setUploadPercent(0); setError(''); try {
         if (!file.name.toLowerCase().endsWith('.pdf'))
             throw new Error('Please choose a PDF file.');
         if (file.size > 200 * 1024 * 1024)
@@ -391,19 +392,20 @@ function App({ onLogout }: {
             data = JSON.parse(xhr.responseText);
         }
         catch {
-            reject(new Error('Upload failed. Check the local PDF service.'));
+            reject(new Error(`Upload failed (HTTP ${xhr.status}). Check the local PDF service.`));
             return;
         } if (xhr.status >= 200 && xhr.status < 300)
             resolve(data);
         else
-            reject(new Error(data.detail || 'Upload failed')); }; xhr.onerror = () => reject(new Error('The upload connection failed. Please retry.')); xhr.send(file); });
+            reject(new Error(typeof data.detail==='string' ? data.detail : `Upload failed (HTTP ${xhr.status}).`)); }; xhr.onerror = () => reject(new Error('The upload connection failed. Please retry.')); xhr.send(file); });
         await refreshProjects();
         await open(p);
         setService(true);
         if (projectRef.current === p.id) setNotice('Interior uploaded. Your project is saved.');
     }
     catch (e) {
-        setError((e as Error).message);
+        const message=(e as Error).message || 'Upload failed';
+        setError(message);setUploadFailure({name:file.name,message});
     }
     finally {
         setUploading(false);
@@ -519,7 +521,7 @@ function App({ onLogout }: {
       {settings.center_cross && <span className="layout-error" role="status"><AlertCircle size={13} aria-hidden="true"/><strong>{t('Centre cross may overlap artwork. Check the preview before printing.')}</strong></span>}
       {job?.plan.validation_overridden && <span className="layout-error" role="alert"><AlertCircle size={13} aria-hidden="true"/><strong>{t("Validation overridden: high chance of unusable or unexpected results. Content may be clipped or overlap. Missing bleed is limited to available source artwork. No scaling is applied. Check a physical proof before production.")}</strong>{job.plan.validation_warnings?.filter((w,i,all)=>all.indexOf(w)===i && t(w)!==t(layoutError)).map((w,i)=><span className="inline-warning-detail" key={i}><AlertCircle size={13} aria-hidden="true"/><strong>{t(w)}</strong></span>)}</span>}
       {layoutError && <span className="layout-error" role="alert"><AlertCircle size={13} aria-hidden="true"/><strong>{t(layoutError)}</strong></span>}
-      {project?.inspection.warnings.filter(w=>w.startsWith('BOX_NORMALIZED|')||w.startsWith('ANNOTATIONS_OMITTED|')||w.startsWith('MIXED_TRIM_ACCEPTED|')).map((w,i)=><span key={'import-'+i} className="layout-error" role="status"><AlertCircle size={13} aria-hidden="true"/><strong>{t(w)}</strong></span>)}
+      {project?.inspection.warnings.filter(w=>w.startsWith('BOX_NORMALIZED|')||w.startsWith('ANNOTATIONS_OMITTED|')||w.startsWith('MIXED_TRIM_ACCEPTED|')||w.startsWith('C2PA provenance')||w.startsWith('PDF opening-view')).map((w,i)=><span key={'import-'+i} className="layout-error" role="status"><AlertCircle size={13} aria-hidden="true"/><strong>{t(w)}</strong></span>)}
       </div>
       </div>
      </div>
@@ -530,6 +532,7 @@ function App({ onLogout }: {
     } }}><X size={15}/>{t("Cancel")}</button> : null}{downloadJob ? <a className="button secondary" href={url(`/api/jobs/${downloadJob.id}/file`)}><ArrowDownToLine size={16}/>{t("Download PDF")}</a> : job ? <button className="button secondary" disabled><ArrowDownToLine size={16}/>{t("Download PDF")}</button> : null}<button className="button primary" disabled={!project || (!layout && !riskOverride) || (!!layoutError && !riskOverride) || busy || uploading} onClick={() => generate(riskOverride)}>{busy ? <LoaderCircle className="animate-spin" size={16}/> : <Layers size={16}/>} {busy ? t('Generating…') : t('Generate imposition')}{!busy && <ArrowRight size={16}/>}</button></div></footer>
    </div>
   </main>
+  {uploadFailure && !uploading && <EditorDialog title="Upload failed" onClose={()=>setUploadFailure(null)}><p><strong>{uploadFailure.name}</strong></p><p role="alert">{t(uploadFailure.message)}</p></EditorDialog>}
   {editorDialog && <EditorDialog title={editorDialog==='01'?'Interior':editorDialog==='05'?'Output':editorDialog==='log'?'Job log':'PDF inspection & print instructions'} onClose={()=>setEditorDialog(null)}>{editorDialog==='log'?logJob&&<JobLog id={logJob.id} load={id=>api(`/api/jobs/${id}/logs`)}/>:editorDialog==='01'?<Section active="all" number="01" title={t("Your interior")}><div className="upload-box has-file"><FileText size={24}/><strong>{project ? project.filename : t('No PDF uploaded')}</strong><span>{t('Use New project in the top bar to choose a template and upload a PDF.')}</span></div>{project && <a className="button secondary w-full mt-4" href={url(`/api/projects/${project.id}/source`)}><ArrowDownToLine size={16}/>{t('Download original PDF')}</a>}</Section>:editorDialog==='05'?<Section active="all" number="05" title={t("Output")}><label className="field"><span>{t("PDF format")} <Help name="PDF format"/></span><select aria-label={t("PDF format")} value={settings.output} onChange={e => change('output', e.target.value as Settings['output'])}><option value="standard">{t("Original color PDF")}</option><option value="pdfx1a" disabled>{t("PDF/X-1a \u00B7 validation engine required")}</option><option value="pdfx3" disabled>{t("PDF/X-3 \u00B7 validation engine required")}</option></select></label><div className="fiery-note"><Printer size={17}/><div><strong>{t("Prepared for your Fiery workflow")}</strong><p>{t("Actual size \u00B7 correct stock \u00B7 no extra imposition. PDF/X certification is not yet available.")}</p></div></div></Section>:<div className="inspection-dialog-content">{!!downloadJob?.report?.structural_warnings?.length && <p role="alert"><strong>{t("PDF generated with structural warnings. The result may be broken or print incorrectly. Review every page and print a proof before production. Open Job log for details.")}</strong></p>}{project?.inspection.warnings.map((w,i)=><p key={'warning-'+i}>{t(w)}</p>)}{!project?.inspection.warnings.length&&<p>{t("No PDF inspection warnings.")}</p>}{downloadJob?.plan.instructions.map((w,i)=><p key={'instruction-'+i}>{t(w)}</p>)}{!downloadJob&&<p>{t("Generate a PDF to see its print instructions.")}</p>}{downloadJob&&<a className="text-link mt-4" href={url(`/api/jobs/${downloadJob.id}/manifest`)}><ArrowDownToLine size={14}/>{t('Download job manifest')}</a>}</div>}</EditorDialog>}
   {templateMode && <TemplateDialog mode={templateMode} settings={settings} defaultSettings={DEFAULT} initialName={project?.name || ''} list={()=>api('/api/templates')} rename={(id,name)=>api(`/api/templates/${id}`,'PUT',{name})} remove={id=>api(`/api/templates/${id}`,'DELETE')} save={(name,values)=>api('/api/templates','POST',{name,settings:values})} onClose={()=>setTemplateMode(null)} onSaved={()=>{setTemplateMode(null);setNotice('Template saved.');}} onChoose={id=>{uploadTemplate.current=id;fileInput.current?.click();}} onApply={values=>{if(!project)return;setSettings({...editableSettings(values),language});setTemplateMode(null);setDistanceView(true);setError('');setNotice('Template applied. Generate a new PDF to use these settings.');}}/>}
   {help && <div className="modal-backdrop" onClick={() => setHelp(false)}><div className="modal" role="dialog" aria-modal="true" aria-labelledby="help-title" onClick={e => e.stopPropagation()}><button className="modal-close icon-button" aria-label={t("Close help")} onClick={() => setHelp(false)}><X size={20}/></button><span className="modal-icon"><Printer size={26}/></span><h2 id="help-title">{t("Your Fiery print setup")}</h2><p>{t("The PDF contains imposed sheet fronts and backs. Apply these settings in your Fiery job properties.")}</p><ol><li>{t("Select the exact sheet size and the correct cream or white stock.")}</li><li>{t("Set scale to 100%. Turn off Scale to Fit and any additional booklet or N-up imposition.")}</li><li>{t("Use the Fiery duplex setting shown below the layout; it accounts for page rotation.")}</li><li>{t("Set print quantity to 1. Book copies are already included in the PDF.")}</li><li>{t("Print a numbered proof. Keep sheets front-up in ascending order before cutting and stacking.")}</li></ol><div className="help-warning">{t("PDF/X-1a and PDF/X-3 export require a conversion and independent validation engine. This version exports an ordinary, dimension-checked PDF; it is not certified for your machine yet.")}</div><button className="button primary w-full" onClick={() => setHelp(false)}>{t("Got it")}<Check size={16}/></button></div></div>}

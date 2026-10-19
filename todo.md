@@ -356,3 +356,4 @@ See todo-v0.2.md for the current detailed completion checklist and retained prod
 
 - [x] Accept mixed trim PDFs with detailed bilingual warnings. Use largest displayed width/height as common layout envelope and centre smaller source pages without scaling; retain original upload and record source warnings in export report.
 - [x] 37 regression tests and production build passed; supplied 65-page PDF inspected successfully and generated 18 imposed sides with mixed-trim warnings and verified sheet geometry.
+- [x] Accept catalog C2PA provenance attachments and passive opening-view destinations with EN/TR warnings; remove them from imposed output while preserving source. Executable actions and other attachments remain blocked. Upload failures now open a dismissible HTML dialog showing the filename and server error; hints retain the error. Both supplied PDFs passed inspection/export; metadata absence verified; frontend build and targeted tests passed.

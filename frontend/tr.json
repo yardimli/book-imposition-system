@@ -444,5 +444,7 @@
   "PDF generated with structural warnings. The result may be broken or print incorrectly. Review every page and print a proof before production. Open Job log for details.": "PDF yapısal uyarılarla oluşturuldu. Sonuç bozuk olabilir veya hatalı basılabilir. Üretimden önce her sayfayı inceleyin ve bir prova baskısı alın. Ayrıntılar için İş günlüğünü açın.",
   "Best fit": "En iyi sığdır",
   "Upload timed out. Refresh the project list before retrying.": "Yükleme zaman aşımına uğradı. Yeniden denemeden önce proje listesini yenileyin.",
-  "Upload cancelled.": "Yükleme iptal edildi."
+  "Upload cancelled.": "Yükleme iptal edildi.",
+  "C2PA provenance metadata accepted. The attachment is omitted from imposed output; its original authenticity information does not certify the generated PDF.": "C2PA kaynak bilgisi kabul edildi. Ek, forma çıktısına dahil edilmez; özgün doğrulama bilgileri oluşturulan PDF için geçerli değildir.",
+  "PDF opening-view setting accepted and omitted from imposed output. Printed page content is unchanged.": "PDF açılış görünümü kabul edildi ve forma çıktısından çıkarıldı. Basılan sayfa içeriği değişmez."
 }

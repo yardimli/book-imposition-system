@@ -333,3 +333,4 @@ These pending items do not change retained exports or invent printer capabilitie
 - [x] Explain mixed-trim upload rejection with page ranges, dimensions and tolerance (EN/TR); scroll/focus editor errors into view in preview-hints, and handle upload timeout/abort.
 
 - [x] Accept mixed trim PDFs with detailed bilingual warnings. Use largest displayed width/height as common layout envelope and centre smaller source pages without scaling; retain original upload and record source warnings in export report.
+- [x] Accept passive C2PA/opening-view metadata with warnings; add upload failure dialog. Verified both supplied PDFs generate and metadata is omitted, with security regression coverage.
