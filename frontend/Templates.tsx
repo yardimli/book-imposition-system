@@ -18,7 +18,6 @@ function Summary({s,defaults=false}:{s:Settings;defaults?:boolean}) {
   ['Gutters X / Y',`${s.gutter_x??s.gutter} / ${s.gutter_y??s.gutter} mm`],
   ['Bleed source',t(s.bleed_mode==='auto'?'Detect from PDF':'Set manually')],
   ['Paper stock',t(s.stock==='cream'?'Cream':'White')],
-  ['Copies',String(s.copies)],
  ];
  const marks=[['Crop marks',s.crop_marks],['Registration crosses',s.crosses],['Centre cross',s.center_cross],['Draw marks without reserving space',s.marks_no_layout]] as const;
  return <div className="template-summary"><dl>{rows.map(([label,value])=><div key={label}><dt>{t(label)}</dt><dd>{value}</dd></div>)}</dl>

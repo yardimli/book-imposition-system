@@ -446,5 +446,8 @@
   "Upload timed out. Refresh the project list before retrying.": "Yükleme zaman aşımına uğradı. Yeniden denemeden önce proje listesini yenileyin.",
   "Upload cancelled.": "Yükleme iptal edildi.",
   "C2PA provenance metadata accepted. The attachment is omitted from imposed output; its original authenticity information does not certify the generated PDF.": "C2PA kaynak bilgisi kabul edildi. Ek, forma çıktısına dahil edilmez; özgün doğrulama bilgileri oluşturulan PDF için geçerli değildir.",
-  "PDF opening-view setting accepted and omitted from imposed output. Printed page content is unchanged.": "PDF açılış görünümü kabul edildi ve forma çıktısından çıkarıldı. Basılan sayfa içeriği değişmez."
+  "PDF opening-view setting accepted and omitted from imposed output. Printed page content is unchanged.": "PDF açılış görünümü kabul edildi ve forma çıktısından çıkarıldı. Basılan sayfa içeriği değişmez.",
+  "Every grid position makes one complete book. Set the number of collated PDF sets at the printer.": "Her ızgara konumu bir tam kitap oluşturur. Harmanlanmış PDF takımı adedini yazıcıda ayarlayın.",
+  "Cut and combine piles to make one ordered book. Set additional copies at the printer.": "Bir sıralı kitap oluşturmak için yığınları kesip birleştirin. Ek kopyaları yazıcıda ayarlayın.",
+  "Set quantity at the printer and print collated complete PDF sets. Multi-Up produces one book per grid position in each set.": "Adedi yazıcıda ayarlayın ve harmanlanmış tam PDF takımları yazdırın. Çoklu modda her takımın her ızgara konumu bir kitap üretir."
 }

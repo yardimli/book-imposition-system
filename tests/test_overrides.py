@@ -51,7 +51,7 @@ def test_override_trim_and_missing_bleed():
 ])
 def test_override_keeps_mandatory_checks(changes,code):
     data=info()
-    if code=='JOB_LIMIT':data['page_count']=100
+    if code=='JOB_LIMIT':data['page_count']=10002
     with pytest.raises(ValueError,match=code):make_plan(data,setup(override_layout=True,**changes))
 
 def test_override_auto_tiny_sheet_is_bounded():

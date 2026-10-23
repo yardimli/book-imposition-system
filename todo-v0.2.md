@@ -334,3 +334,5 @@ These pending items do not change retained exports or invent printer capabilitie
 
 - [x] Accept mixed trim PDFs with detailed bilingual warnings. Use largest displayed width/height as common layout envelope and centre smaller source pages without scaling; retain original upload and record source warnings in export report.
 - [x] Accept passive C2PA/opening-view metadata with warnings; add upload failure dialog. Verified both supplied PDFs generate and metadata is omitted, with security regression coverage.
+
+- [x] Remove copy inputs/template summary. Generate one print set: Multi-Up fills every cell with a full book; Sequential/Saddle generate one book; Repeat generates one duplex sheet. Ignore legacy copy values on regeneration and instruct collated printer-controlled quantities.

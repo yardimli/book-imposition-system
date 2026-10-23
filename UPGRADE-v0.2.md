@@ -334,3 +334,7 @@ Rebuild frontend and restart folio-api and folio-worker. Previously rejected mix
 
 ## Passive metadata and upload errors
 Pull all backend/frontend files including backend/pdf_safety.py, rebuild, and restart folio-api and folio-worker. Retry previously rejected uploads. C2PA metadata and opening-view settings are accepted with warnings and omitted from output. Other attachments and executable actions remain blocked. Upload errors now open a dialog.
+
+## Printer-controlled quantities
+
+Rebuild and restart both services. Regenerate existing projects to use the new quantity behavior; already completed PDFs remain unchanged. Multi-Up fills the selected grid with complete books; other workflows generate a single set. Old saved copy counts are accepted but ignored. Set repetitions on the printer using collated complete PDF sets.

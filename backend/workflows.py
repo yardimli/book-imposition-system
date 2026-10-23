@@ -114,6 +114,8 @@ def recommend_v2(info,s):
             if not s.override_layout:raise ValueError(warning)
             warnings.append(warning)
     c['custom_positions']=custom
+    # Legacy copy values are accepted for saved-project compatibility, but ignored.
+    s=s.model_copy(update={'copies':c['nup'] if s.workflow=='multi_up' else 1})
     n=info['page_count'];leaves=math.ceil(n/2);signatures=[]
     if s.workflow=='saddle':
         size=s.signature_pages or math.ceil(n/4)*4
@@ -127,7 +129,7 @@ def recommend_v2(info,s):
     axis=('x' if s.flip=='long' else 'y')
     if c['rotation']==90:axis='y' if axis=='x' else 'x'
     driver_flip='long' if (axis=='x')==(s.sheet_h>=s.sheet_w) else 'short'
-    return dict(validation_overridden=bool(s.override_layout),validation_warnings=warnings,selected=c,candidates=candidates,rejected=rejected,sheets=sheets,output_pages=output_pages,
+    return dict(copy_policy='printer',validation_overridden=bool(s.override_layout),validation_warnings=warnings,selected=c,candidates=candidates,rejected=rejected,sheets=sheets,output_pages=output_pages,
         blanks=output_pages*c['nup']-used,bleed=max(max(e) for e in edges),page_bleeds=edges,
         duplex=duplex,signatures=signatures,mirror_axis=axis,driver_flip=driver_flip,
         center_warning=s.center_cross,workflow=s.workflow,language=s.language,
@@ -136,6 +138,7 @@ def recommend_v2(info,s):
 
 def plan_v2(info,s):
     r=recommend_v2(info,s);c=r['selected'];n=info['page_count'];leaves=math.ceil(n/2);sides=[];sheet=0
+    s=s.model_copy(update={'copies':c['nup'] if s.workflow=='multi_up' else 1})
     def emit(front,back,copy,batch,signature=0,blocks=None):
         nonlocal sheet
         sheet+=1

@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field, ConfigDict
 from typing import Literal, Annotated
 
 PT = 72 / 25.4
-VERSION = '0.2.7'
+VERSION = '0.2.8'
 
 def calibration_pdf(target:Path,s:'Settings'):
     """Separate two-sided ruler/target sheet; never insert into production output."""
@@ -194,14 +194,14 @@ def inspect_pdf(path: Path):
 def recommend(info,s):
     if s.schema_version==1:
         from .legacy_engine import recommend as old
-        return old(info,s)
+        return old(info,s.model_copy(update={'copies':1}))
     from .workflows import recommend_v2
     return recommend_v2(info,s)
 
 def make_plan(info,s):
     if s.schema_version==1:
         from .legacy_engine import make_plan as old
-        return old(info,s)
+        return old(info,s.model_copy(update={'copies':1}))
     from .workflows import plan_v2
     return plan_v2(info,s)
 

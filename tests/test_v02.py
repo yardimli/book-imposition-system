@@ -13,7 +13,7 @@ def settings(**kw):return Settings(**dict(schema_version=2,sheet_w=300,sheet_h=4
 def test_v2_duplex_reconstruction(flip,orientation):
     s=Settings(schema_version=2,sheet_w=450,sheet_h=450,grid_mode='manual',rows=2,cols=2,crop_marks=False,crosses=False,flip=flip,orientation=orientation,copies=2,batch_sheets=2)
     p=make_plan(info(35),s);c=p['selected']
-    for copy in (1,2):
+    for copy in (1,):
         read=[]
         for batch in sorted({v['batch'] for v in p['sides'] if v['copy']==copy}):
             fronts=[v for v in p['sides'] if v['copy']==copy and v['batch']==batch and not v['back']]
@@ -31,8 +31,9 @@ def test_v2_duplex_reconstruction(flip,orientation):
 
 def test_multi_up_separate_complete_books():
     p=make_plan(info(9),settings(workflow='multi_up',copies=5))
-    assert p['sheets']==10
-    for block in range(1,6):
+    assert p['sheets']==5
+    assert p['book_count']==4
+    for block in range(1,5):
         sequence=[slot['page'] for side in p['sides'] for slot in side['slots'] if slot['block']==block and slot['page'] is not None]
         assert sequence==list(range(9))
 
@@ -59,7 +60,7 @@ def test_repeat_matching_duplex_grids(tmp_path,flip,orientation):
         sheet_w=450,sheet_h=450,grid_mode='manual',rows=2,cols=2,orientation=orientation,
         crop_marks=False,crosses=False,flip=flip,offset_x=1,offset_y=-2)
     p=make_plan(info(),s);c=p['selected']
-    assert p['sheets']==3 and p['output_pages']==6 and p['duplex']
+    assert p['sheets']==1 and p['output_pages']==2 and p['duplex']
     assert p['blanks']==0 and p['book_count']==0
     for f,b in zip(p['sides'][::2],p['sides'][1::2]):
         assert not f['back'] and b['back']
@@ -76,8 +77,8 @@ def test_repeat_matching_duplex_grids(tmp_path,flip,orientation):
     target=tmp_path/'duplex.pdf';compose(source,target,s,i,plan)
     import pypdfium2 as pdfium
     doc=pdfium.PdfDocument(str(target))
-    assert len(doc)==6
-    for j in range(6):
+    assert len(doc)==2
+    for j in range(2):
         text=doc[j].get_textpage().get_text_range()
         assert text.count('SOURCE PAGE '+('3' if j%2==0 else '7'))==4
     doc.close()
@@ -170,3 +171,14 @@ def test_reported_2x2_dimensions(sheet_h,valid):
     else:
         with pytest.raises(ValueError,match='GRID_FIT'):recommend(i,s)
 
+
+@pytest.mark.parametrize('copies',[1,2,5,1000])
+@pytest.mark.parametrize('rows,cols',[(1,2),(1,3),(2,2)])
+def test_printer_quantity_fills_every_position(copies,rows,cols):
+    s=Settings(schema_version=2,workflow='multi_up',copies=copies,grid_mode='manual',rows=rows,cols=cols,sheet_w=600,sheet_h=600,crop_marks=False,crosses=False)
+    p=make_plan(info(9),s)
+    assert p['book_count']==rows*cols and p['sheets']==5
+    assert p['blanks']==rows*cols
+    for side in p['sides'][:-1]:assert all(slot['page'] is not None for slot in side['slots'])
+    assert all(slot['page'] is None for slot in p['sides'][-1]['slots'])
+    assert p['copy_policy']=='printer'

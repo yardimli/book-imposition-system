@@ -183,7 +183,7 @@ def make_plan(info:dict,s:Settings):
                     sides.append(dict(sheet=sheet_no,back=back,copy=copy+1,batch=batch_no,slots=slots))
     return dict(**result,sides=sides,mirror_axis='x' if mirror_x else 'y',instructions=[
         'Print at 100% / Actual size. Disable Fit, booklet and N-up in the driver/RIP.',
-        f'Use {s.sheet_w:g} × {s.sheet_h:g} mm stock; {s.flip}-edge duplex. Printer quantity: 1 (copies are included).',
+        f'Use {s.sheet_w:g} × {s.sheet_h:g} mm stock; {s.flip}-edge duplex. Set the desired number of collated sets at the printer.',
         'Keep physical sheets in ascending order with fronts facing up. Verify printer output-stack order with a numbered proof.',
         'For each copy and batch: cut cells, keep each pile in sheet order, then stack piles left-to-right, top-to-bottom as viewed on the front.',
         'Remove only the extra blank leaves at the end of each copy. Keep an odd final page’s blank back.',
