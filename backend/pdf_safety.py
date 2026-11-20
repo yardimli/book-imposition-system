@@ -29,7 +29,7 @@ def inspect_passive_metadata(pdf):
             embedded=spec.get('/EF')
             if not isinstance(embedded,pikepdf.Dictionary) or not embedded:raise ValueError('Invalid C2PA metadata attachment.')
             for key,stream in embedded.items():
-                if key not in ('/F','/UF') or not isinstance(stream,pikepdf.Stream) or stream.get('/Type')!=pikepdf.Name.EmbeddedFile or str(stream.get('/Subtype')) not in ('/application/x-c2pa-manifest-store','/application#2Fx-c2pa-manifest-store'):
+                if key not in ('/F','/UF') or not isinstance(stream,pikepdf.Stream) or stream.get('/Type')!=pikepdf.Name.EmbeddedFile or str(stream.get('/Subtype')) not in ('/application/x-c2pa-manifest-store','/application#2Fx-c2pa-manifest-store','/application/c2pa'):
                     raise ValueError('Unsupported C2PA metadata attachment.')
                 allowed.add(stream.objgen)
             allowed.add(spec.objgen)

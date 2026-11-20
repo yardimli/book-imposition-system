@@ -360,3 +360,5 @@ See todo-v0.2.md for the current detailed completion checklist and retained prod
 
 - [x] Remove copy inputs/template summary. Generate one print set: Multi-Up fills every cell with a full book; Sequential/Saddle generate one book; Repeat generates one duplex sheet. Ignore legacy copy values on regeneration and instruct collated printer-controlled quantities.
 - [x] Frontend build passed; regression checks cover full 2/3/4-position grids, ignored old copy counts, odd-page padding and duplex ordering.
+
+- [x] Accept application/c2pa provenance attachments with the existing warning and output removal; retain active-content and unrelated attachment checks. Add upload-to-export regression coverage.
