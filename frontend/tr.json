@@ -449,5 +449,7 @@
   "PDF opening-view setting accepted and omitted from imposed output. Printed page content is unchanged.": "PDF açılış görünümü kabul edildi ve forma çıktısından çıkarıldı. Basılan sayfa içeriği değişmez.",
   "Every grid position makes one complete book. Set the number of collated PDF sets at the printer.": "Her ızgara konumu bir tam kitap oluşturur. Harmanlanmış PDF takımı adedini yazıcıda ayarlayın.",
   "Cut and combine piles to make one ordered book. Set additional copies at the printer.": "Bir sıralı kitap oluşturmak için yığınları kesip birleştirin. Ek kopyaları yazıcıda ayarlayın.",
-  "Set quantity at the printer and print collated complete PDF sets. Multi-Up produces one book per grid position in each set.": "Adedi yazıcıda ayarlayın ve harmanlanmış tam PDF takımları yazdırın. Çoklu modda her takımın her ızgara konumu bir kitap üretir."
+  "Set quantity at the printer and print collated complete PDF sets. Multi-Up produces one book per grid position in each set.": "Adedi yazıcıda ayarlayın ve harmanlanmış tam PDF takımları yazdırın. Çoklu modda her takımın her ızgara konumu bir kitap üretir.",
+  "Two-booklet Saddle Stitch": "İki Kitapçık Tel Dikiş",
+  "Two identical booklets on a 2 × 2 grid. Cut into two piles, then nest, fold and stitch each booklet. No creep compensation.": "2 × 2 düzende iki aynı kitapçık. İki yığına kesin, ardından her kitapçığı iç içe yerleştirip katlayın ve tel dikin. Kağıt kalınlığı telafisi uygulanmaz."
 }

@@ -362,3 +362,6 @@ See todo-v0.2.md for the current detailed completion checklist and retained prod
 - [x] Frontend build passed; regression checks cover full 2/3/4-position grids, ignored old copy counts, odd-page padding and duplex ordering.
 
 - [x] Accept application/c2pa provenance attachments with the existing warning and output removal; retain active-content and unrelated attachment checks. Add upload-to-export regression coverage.
+
+- [x] Add Two-booklet Saddle Stitch workflow (EN/TR): fixed 2 x 2, upright/rotated spreads, paired duplex backs, signature padding, two-book output count and cutting instructions.
+- [x] Two-booklet validation: 70 targeted tests passed, including duplex reflection, both binding directions, rotation, signature padding, bleed clipping and exported PDF structure; production frontend build passed.

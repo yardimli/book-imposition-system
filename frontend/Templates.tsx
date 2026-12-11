@@ -5,7 +5,7 @@ import {EditorDialog} from './EditorDialog';
 import type {Settings} from './main';
 
 type Template={id:string;name:string;settings:Settings};
-const workflows={sequential:'Sequential Cut & Stack',multi_up:'Multi-Up Cut & Stack',saddle:'Saddle Stitch',repeat:'Duplex Step & Repeat'};
+const workflows={sequential:'Sequential Cut & Stack',multi_up:'Multi-Up Cut & Stack',saddle:'Saddle Stitch',saddle_two:'Two-booklet Saddle Stitch',repeat:'Duplex Step & Repeat'};
 function Summary({s,defaults=false}:{s:Settings;defaults?:boolean}) {
  const enabled=(v:boolean)=>t(v?'On':'Off');
  const rows:[string,string][]=[
@@ -31,7 +31,7 @@ function Summary({s,defaults=false}:{s:Settings;defaults?:boolean}) {
    <div><dt>{t('Book binding side')}</dt><dd>{t(s.binding==='left'?'Left':'Right')}</dd></div>
    <div><dt>{t('First page is recto')}</dt><dd>{enabled(s.first_recto)}</dd></div>
    <div><dt>{t('Sheets per batch')}</dt><dd>{s.batch_sheets}</dd></div>
-   {s.workflow==='saddle'&&<div><dt>{t('Pages per signature (0 = whole book)')}</dt><dd>{s.signature_pages}</dd></div>}
+   {['saddle','saddle_two'].includes(s.workflow)&&<div><dt>{t('Pages per signature (0 = whole book)')}</dt><dd>{s.signature_pages}</dd></div>}
    {s.workflow==='repeat'&&<><div><dt>{t('Front source page')}</dt><dd>{s.repeat_page}</dd></div><div><dt>{t('Back source page')}</dt><dd>{s.repeat_back_page}</dd></div></>}
    <div><dt>{t('Output')}</dt><dd>{s.output==='standard'?t('Original color PDF'):s.output==='pdfx1a'?'PDF/X-1a':'PDF/X-3'}</dd></div>
   </dl></details>

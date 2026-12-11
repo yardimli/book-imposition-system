@@ -28,7 +28,7 @@ def recommend_v2(info,s):
     gx=s.gutter if s.gutter_x is None else s.gutter_x
     gy=s.gutter if s.gutter_y is None else s.gutter_y
     custom=s.column_x is not None or s.row_y is not None
-    if custom and (s.grid_mode!='manual' or s.orientation=='auto' or s.workflow=='saddle'):
+    if custom and (s.grid_mode!='manual' or s.orientation=='auto' or s.workflow in ('saddle','saddle_two')):
         raise ValueError('POSITION_SETTINGS')
     if custom and (s.column_x is None or s.row_y is None or len(s.column_x)!=s.cols or len(s.row_y)!=s.rows):
         raise ValueError('POSITION_SETTINGS')
@@ -38,9 +38,10 @@ def recommend_v2(info,s):
         warning=f'TRIM_MISMATCH|{info["trim_w"]:.2f}|{info["trim_h"]:.2f}'
         if not s.override_layout:raise ValueError(warning)
         warnings.append(warning)
+    if s.workflow=='saddle_two' and (s.rows,s.cols)!=(2,2):raise ValueError('SADDLE_GRID')
     if s.workflow=='saddle' and s.saddle_manual_grid and (s.rows,s.cols) not in ((1,2),(2,1)):
         raise ValueError('SADDLE_GRID')
-    if s.workflow=='saddle' and (s.signature_pages%4 or gx!=0 or gy!=0):
+    if s.workflow in ('saddle','saddle_two') and (s.signature_pages%4 or gx!=0 or gy!=0):
         raise ValueError('SADDLE_SETTINGS')
     if s.workflow=='repeat' and max(s.repeat_page,s.repeat_back_page)>info['page_count']:raise ValueError('PAGE_RANGE')
     edges=bleed_pages(info,s,warnings)
@@ -64,8 +65,8 @@ def recommend_v2(info,s):
         bx=max(max(e[0],e[2]) for e in rotated);by=max(max(e[1],e[3]) for e in rotated)
         w,h=(s.trim_h,s.trim_w) if rot else (s.trim_w,s.trim_h)
         px=w+2*bx+gx;py=h+2*by+gy
-        if s.workflow=='saddle':
-            rows,cols=(2,1) if rot else (1,2)
+        if s.workflow in ('saddle','saddle_two'):
+            rows,cols=(2,2) if s.workflow=='saddle_two' else ((2,1) if rot else (1,2))
             if rot:py=h
             else:px=w
         elif s.grid_mode=='manual':rows,cols=s.rows,s.cols
@@ -117,10 +118,10 @@ def recommend_v2(info,s):
     # Legacy copy values are accepted for saved-project compatibility, but ignored.
     s=s.model_copy(update={'copies':c['nup'] if s.workflow=='multi_up' else 1})
     n=info['page_count'];leaves=math.ceil(n/2);signatures=[]
-    if s.workflow=='saddle':
+    if s.workflow in ('saddle','saddle_two'):
         size=s.signature_pages or math.ceil(n/4)*4
         signatures=[{'start':i,'count':min(size,n-i),'padded':math.ceil(min(size,n-i)/4)*4} for i in range(0,n,size)]
-        sheets=sum(v['padded']//4 for v in signatures)*s.copies;used=n*s.copies
+        sheets=sum(v['padded']//4 for v in signatures);used=n*(2 if s.workflow=='saddle_two' else 1)
     elif s.workflow=='repeat':sheets=s.copies;used=2*sheets*c['nup']
     elif s.workflow=='multi_up':sheets=leaves*math.ceil(s.copies/c['nup']);used=n*s.copies
     else:sheets=math.ceil(leaves/c['nup'])*s.copies;used=n*s.copies
@@ -133,7 +134,7 @@ def recommend_v2(info,s):
         blanks=output_pages*c['nup']-used,bleed=max(max(e) for e in edges),page_bleeds=edges,
         duplex=duplex,signatures=signatures,mirror_axis=axis,driver_flip=driver_flip,
         center_warning=s.center_cross,workflow=s.workflow,language=s.language,
-        book_count=s.copies if s.workflow!='repeat' else 0,signature_count=len(signatures)*s.copies,
+        book_count=2 if s.workflow=='saddle_two' else s.copies if s.workflow!='repeat' else 0,signature_count=len(signatures)*(2 if s.workflow=='saddle_two' else s.copies),
         fit_terms=dict(mark_reserve=reserve,margin=s.margin,offset_x=dx,offset_y=dy,bleed_x=c['bx'],bleed_y=c['by'],gutter=s.gutter,gutter_x=gx,gutter_y=gy))
 
 def plan_v2(info,s):
@@ -151,7 +152,7 @@ def plan_v2(info,s):
                     else:y=s.sheet_h-y-c['h']
                     x+=s.offset_x;y+=s.offset_y
                 rotation=(c['rotation']+(180 if is_back and s.flip=='short' else 0))%360
-                slots.append(dict(page=page,cell=cell,x=x,y=y,rotation=rotation,block=(blocks[cell] if blocks else copy),blank_reason=('unused_book_position' if blocks and blocks[cell] is None else 'signature_padding' if s.workflow=='saddle' else 'odd_reverse' if is_back and front[cell]==n-1 and n%2 else 'grid_padding') if page is None else None))
+                slots.append(dict(page=page,cell=cell,x=x,y=y,rotation=rotation,block=(blocks[cell] if blocks else copy),blank_reason=('unused_book_position' if blocks and blocks[cell] is None else 'signature_padding' if s.workflow in ('saddle','saddle_two') else 'odd_reverse' if is_back and front[cell]==n-1 and n%2 else 'grid_padding') if page is None else None))
             sides.append(dict(sheet=sheet,back=is_back,copy=copy,batch=batch,signature=signature,slots=slots))
     if s.workflow=='repeat':
         for copy in range(s.copies):emit([s.repeat_page-1]*c['nup'],[s.repeat_back_page-1]*c['nup'],copy+1,1)
@@ -160,7 +161,7 @@ def plan_v2(info,s):
             blocks=[base+i+1 if base+i<s.copies else None for i in range(c['nup'])]
             for leaf in range(leaves):
                 emit([2*leaf if b else None for b in blocks],[2*leaf+1 if b and 2*leaf+1<n else None for b in blocks],base+1,base//c['nup']+1,blocks=blocks)
-    elif s.workflow=='saddle':
+    elif s.workflow in ('saddle','saddle_two'):
         for copy in range(s.copies):
             for number,sig in enumerate(r['signatures'],1):
                 start=sig['start'];end=start+sig['count'];padded=sig['padded']
@@ -171,7 +172,15 @@ def plan_v2(info,s):
                     back=[page(padded-2-2*k),page(2*k+1)]
                     if s.binding=='right':front.reverse();back.reverse()
                     if c['rotation']==90:front.reverse();back.reverse()
-                    emit(front,back,copy+1,number,number)
+                    if s.workflow=='saddle_two':
+                        if c['rotation']==90:
+                            front=[front[0],front[0],front[1],front[1]]
+                            back=[back[0],back[0],back[1],back[1]]
+                            blocks=[1,2,1,2]
+                        else:
+                            front=front*2;back=back*2;blocks=[1,1,2,2]
+                        emit(front,back,1,number,number,blocks=blocks)
+                    else:emit(front,back,copy+1,number,number)
     else:
         for copy in range(s.copies):
             for batch,start in enumerate(range(0,leaves,c['nup']*s.batch_sheets),1):
@@ -179,7 +188,7 @@ def plan_v2(info,s):
                 for k in range(depth):
                     indices=[start+cell*depth+k for cell in range(c['nup'])]
                     emit([2*i if i<start+count and 2*i<n else None for i in indices],[2*i+1 if i<start+count and 2*i+1<n else None for i in indices],copy+1,batch)
-    if s.workflow=='saddle':
+    if s.workflow in ('saddle','saddle_two'):
         # Fold at the shared trim edge; inside bleed must not cross onto its neighbour.
         for side in sides:
             for slot in side['slots']:
@@ -188,7 +197,7 @@ def plan_v2(info,s):
                     # Determine raw displayed edge corresponding to the sheet fold.
                     # Direction toward the fold in sheet coordinates, converted to the
                     # source page's displayed orientation (before placement rotation).
-                    if c['rows']==2:
+                    if c['rotation']==90:
                         direction=(0,1 if slot['y']<s.sheet_h/2 else -1)
                     else:direction=(1 if slot['x']<s.sheet_w/2 else -1,0)
                     angle=math.radians(-slot['rotation'])

@@ -46,7 +46,7 @@ def calibration_pdf(target:Path,s:'Settings'):
 class Settings(BaseModel):
     model_config = ConfigDict(extra='forbid', allow_inf_nan=False)
     schema_version: Literal[1,2] = 1
-    workflow: Literal['sequential','multi_up','saddle','repeat'] = 'sequential'
+    workflow: Literal['sequential','multi_up','saddle','saddle_two','repeat'] = 'sequential'
     grid_mode: Literal['auto','manual'] = 'auto'
     rows: int = Field(default=2,ge=1,le=8)
     cols: int = Field(default=2,ge=1,le=8)
@@ -227,11 +227,11 @@ def marks_commands(s,c,back):
     if s.crop_marks:
         for origin in xs:
             for x in (origin,origin+c['w']):
-                if s.schema_version==2 and s.workflow=='saddle' and c['cols']==2 and abs(x-s.sheet_w/2)<.001:continue
+                if s.schema_version==2 and s.workflow in ('saddle','saddle_two') and c['rotation']==0 and abs(x-s.sheet_w/2)<.001:continue
                 line(x,bottom-1,x,bottom-4); line(x,top+1,x,top+4)
         for origin in ys:
             for y in (origin,origin+c['h']):
-                if s.schema_version==2 and s.workflow=='saddle' and c['rows']==2 and abs(y-s.sheet_h/2)<.001:continue
+                if s.schema_version==2 and s.workflow in ('saddle','saddle_two') and c['rotation']==90 and abs(y-s.sheet_h/2)<.001:continue
                 line(left-1,y,left-4,y); line(right+1,y,right+4,y)
     if s.crosses:
         for x,y in [(left-3,bottom-3),(right+3,bottom-3),(left-3,top+3),(right+3,top+3)]:

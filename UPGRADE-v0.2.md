@@ -338,3 +338,6 @@ Pull all backend/frontend files including backend/pdf_safety.py, rebuild, and re
 ## Printer-controlled quantities
 
 Rebuild and restart both services. Regenerate existing projects to use the new quantity behavior; already completed PDFs remain unchanged. Multi-Up fills the selected grid with complete books; other workflows generate a single set. Old saved copy counts are accepted but ignored. Set repetitions on the printer using collated complete PDF sets.
+
+### Two-booklet Saddle Stitch
+Select this workflow for two identical booklets in a fixed 2 x 2 grid. Upright pages are cut into top/bottom piles; rotated pages into left/right piles. Keep signatures separate, then nest, fold and stitch each pile. A complete collated PDF set produces two books. Rebuild the frontend and restart both folio services after deployment.

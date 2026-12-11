@@ -182,3 +182,49 @@ def test_printer_quantity_fills_every_position(copies,rows,cols):
     for side in p['sides'][:-1]:assert all(slot['page'] is not None for slot in side['slots'])
     assert all(slot['page'] is None for slot in p['sides'][-1]['slots'])
     assert p['copy_policy']=='printer'
+
+
+@pytest.mark.parametrize('orientation',['upright','rotated'])
+@pytest.mark.parametrize('flip',['long','short'])
+@pytest.mark.parametrize('binding',['left','right'])
+@pytest.mark.parametrize('n,signature',[(24,0),(17,8)])
+def test_two_booklet_saddle_matches_single(orientation,flip,binding,n,signature):
+    s=Settings(schema_version=2,workflow='saddle_two',rows=2,cols=2,
+        sheet_w=460,sheet_h=460,orientation=orientation,flip=flip,binding=binding,
+        signature_pages=signature,crop_marks=False,crosses=False,bleed_mode='manual',bleed=2)
+    source=info(n);source['available_bleed']=3
+    two=make_plan(source,s)
+    single=make_plan(source,s.model_copy(update={'workflow':'saddle'}))
+    assert two['book_count']==2
+    assert two['sheets']==single['sheets']
+    assert two['blanks']==2*single['blanks']
+    assert two['signature_count']==2*single['signature_count']
+    assert two['selected']['nup']==4
+    assert two['page_bleeds']==single['page_bleeds']
+    for side,reference in zip(two['sides'],single['sides']):
+        for block in (1,2):
+            slots=[v for v in side['slots'] if v['block']==block]
+            assert [v['page'] for v in slots]==[v['page'] for v in reference['slots']]
+            assert [v['rotation'] for v in slots]==[v['rotation'] for v in reference['slots']]
+            assert len(slots)==2
+    c=two['selected']
+    for front,back in zip(two['sides'][::2],two['sides'][1::2]):
+        for f,b in zip(front['slots'],back['slots']):
+            assert b['x']==pytest.approx(s.sheet_w-f['x']-c['w'] if two['mirror_axis']=='x' else f['x'])
+            assert b['y']==pytest.approx(s.sheet_h-f['y']-c['h'] if two['mirror_axis']=='y' else f['y'])
+    for block in (1,2):
+        assert sorted(v['page'] for side in two['sides'] for v in side['slots'] if v['block']==block and v['page'] is not None)==list(range(n))
+
+
+def test_two_booklet_pdf_export(tmp_path):
+    source=fixture_pdf(tmp_path/'source.pdf',n=24)
+    data=inspect_pdf(source)
+    s=Settings(schema_version=2,workflow='saddle_two',rows=2,cols=2,sheet_w=460,sheet_h=460,
+        trim_w=data['trim_w'],trim_h=data['trim_h'],crop_marks=False,crosses=False)
+    plan=make_plan(data,s);out=tmp_path/'two.pdf'
+    report=compose(source,out,s,data,plan)
+    assert report['geometry_verified']
+    with pikepdf.open(out) as pdf:
+        assert len(pdf.pages)==12
+        assert not pdf.check_pdf_syntax()
+        assert all(len(page.Resources.XObject)==2 for page in pdf.pages)
