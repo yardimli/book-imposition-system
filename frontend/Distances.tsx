@@ -4,12 +4,12 @@ import {t,Help} from './i18n';
 import type {Settings,Layout} from './main';
 type Geometry=Layout & {mirror_axis:string};
 type Measure={label:string;value:number;a:[number,number];b:[number,number]};
-export function Distances({projectId,settings,load,renderControls,onError}:{onError:(error:string)=>void;projectId?:string;settings:Settings;load:(id:string,s:Settings)=>Promise<Geometry>;renderControls:(geometry:Geometry|null)=>React.ReactNode}) {
+export function Distances({projectId,settings,load,renderControls,onError,chat}:{chat?:React.ReactNode;onError:(error:string)=>void;projectId?:string;settings:Settings;load:(id:string,s:Settings)=>Promise<Geometry>;renderControls:(geometry:Geometry|null)=>React.ReactNode}) {
  const [result,setResult]=useState<{geometry:Geometry;settings:Settings}|null>(null),[pending,setPending]=useState(true),[error,setError]=useState(''),[selected,setSelected]=useState('Left edge to trim');
  useEffect(()=>{onError(error ? t(error)+(result?' '+t('Showing the last calculated geometry.'):'') : '');return()=>onError('');},[error,result,onError]);
  const arrow=useId().replace(/:/g,'');
  useEffect(()=>{let active=true;setPending(true);setError('');const timer=setTimeout(()=>{if(!projectId){setResult(null);setPending(false);return;}load(projectId,settings).then(geometry=>{if(active)setResult({geometry,settings});}).catch(e=>{if(active){setError(e.message);}}).finally(()=>{if(active)setPending(false);});},250);return()=>{active=false;clearTimeout(timer);};},[projectId,settings]);
- if(!result || !projectId)return <div className="distances-view"><div className="distance-workbench"><div className="distance-placeholder">{pending&&projectId?<p role="status"><LoaderCircle className="animate-spin" size={20}/>{t('Updating distances…')}</p>:!error&&<p>{t('Upload an interior to see your layout')}</p>}</div><div className="distance-measurements">{renderControls(null)}</div></div></div>;
+ if(!result || !projectId)return <div className="distances-view"><div className="distance-workbench"><div className="distance-placeholder">{pending&&projectId?<p role="status"><LoaderCircle className="animate-spin" size={20}/>{t('Updating distances…')}</p>:!error&&<p>{t('Upload an interior to see your layout')}</p>}</div><div className="setup-sidebar">{chat}<div className="distance-measurements">{renderControls(null)}</div></div></div></div>;
  const {geometry:g,settings:s}=result,c=g.selected;
  const xs=c.column_x||Array.from({length:c.cols},(_,i)=>c.x+i*c.pitch_x),ys=c.row_y||Array.from({length:c.rows},(_,i)=>c.y+i*c.pitch_y);
  const bx=c.bx??c.bleed,by=c.by??c.bleed,W=s.sheet_w,H=s.sheet_h;
@@ -61,11 +61,11 @@ export function Distances({projectId,settings,load,renderControls,onError}:{onEr
   </svg>
 
   </div>
-  <div className="distance-measurements" onFocusCapture={e=>{
+  <div className="setup-sidebar">{chat}<div className="distance-measurements" onFocusCapture={e=>{
    const label=(e.target as HTMLElement).getAttribute('aria-label');
    const aliases:Record<string,string>={[t('Book trim width')]:c.rotation===90?'Page height on sheet':'Page width on sheet',[t('Book trim height')]:c.rotation===90?'Page width on sheet':'Page height on sheet',[t('Crop marks')]:'Mark reserve',[t('Registration crosses')]:'Mark reserve',[t('Draw marks without reserving space')]:'Mark reserve'};
    const wanted=label?(aliases[label]||label):'';const i=measures.findIndex(v=>v.label===wanted||t(v.label)===wanted);if(i>=0)setSelected(measures[i].label);
-  }}>{renderControls(g)}</div>
+  }}>{renderControls(g)}</div></div>
   </div>
 
 

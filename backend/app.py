@@ -16,7 +16,7 @@ from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 from .filenames import normalize_filename_text
 from . import store
-from . import auth,config
+from . import auth,config,assistant
 from .process_runner import run_pdf_task
 from .engine import Settings, inspect_pdf, recommend, make_plan, calibration_pdf, VERSION
 
@@ -228,6 +228,15 @@ def inspection_for(p):
         with store.connect() as db:db.execute('UPDATE projects SET inspection=? WHERE id=?',(json.dumps(info),p['id']))
         p['inspection']=info
     return p['inspection']
+
+@app.get('/api/projects/{id}/chat')
+def chat_history(id:str):
+    get_project(id)
+    return assistant.history(id)
+
+@app.post('/api/projects/{id}/chat')
+def chat(id:str,data:assistant.ChatRequest):
+    return assistant.ask(id,data,inspection_for(get_project(id)))
 
 @app.post('/api/projects/{id}/layout')
 def layout(id:str,s:Settings): return recommend(inspection_for(get_project(id)),s)

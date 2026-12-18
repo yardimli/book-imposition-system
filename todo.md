@@ -365,3 +365,5 @@ See todo-v0.2.md for the current detailed completion checklist and retained prod
 
 - [x] Add Two-booklet Saddle Stitch workflow (EN/TR): fixed 2 x 2, upright/rotated spreads, paired duplex backs, signature padding, two-book output count and cutting instructions.
 - [x] Two-booklet validation: 70 targeted tests passed, including duplex reflection, both binding directions, rotation, signature padding, bleed clipping and exported PDF structure; production frontend build passed.
+
+- [x] Add bilingual OpenRouter setup chat, four exchanges per project, validated settings edits, immediate drawing updates and a blocking spinner. Test with simulated provider responses.

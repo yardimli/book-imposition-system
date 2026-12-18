@@ -182,3 +182,18 @@ html,body,#root{height:100%;margin:0;overflow:hidden}
 .preview-stage.preview-best-fit>.sheet-wrapper{flex:none;max-width:100%!important;margin:0}
 .preview-stage.preview-best-fit .dimension-top{margin-bottom:8px}
 .preview-stage.preview-best-fit .dimension-bottom{margin-top:8px}
+
+
+.distance-workbench .setup-sidebar{display:flex;flex-direction:column;min-width:0;min-height:0;gap:6px;overflow:auto}
+.distance-workbench .setup-sidebar .distance-measurements{flex:1 0 105px;height:auto;min-height:105px}
+.setup-chat{background:white;border:1px solid #dae3f2;border-radius:8px;flex:none;padding:0 10px;color:#30496e;font-size:13px}
+.setup-chat .chat-title{display:flex;align-items:center;gap:7px;width:100%;font-weight:600;padding:8px 0;color:#355ba2}
+.chat-log{max-height:min(17dvh,155px);overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4}
+.chat-log .chat-user{background:#edf3ff;border-radius:8px;margin-left:12%;padding:5px 8px}
+.chat-log p{margin:6px 2px 10px}
+.chat-log [role=alert]{color:#a63826}
+.setup-chat form{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.setup-chat textarea{border:1px solid #ccd9ed;border-radius:6px;flex:1;min-width:0;resize:none;padding:6px 8px;line-height:1.35}
+.setup-chat form button{display:grid;place-items:center;background:#456ab3;color:white;border-radius:7px;width:34px;height:34px}
+.setup-chat form button:disabled{opacity:.45}
+

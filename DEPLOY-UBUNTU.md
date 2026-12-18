@@ -149,3 +149,9 @@ Set `FOLIO_USERNAME=admin` in the private `.env` file. If omitted, the server de
 ## v0.2 calibration fonts
 
 Install `fonts-dejavu-core` for embedded Unicode English/Turkish calibration labels. An administrator may instead set `FOLIO_FONT_FILE` in the private `.env` to an absolute, service-readable TrueType font path. Restart the API after changing it. This does not alter source-book fonts or colors. The display name is PrintReady Imposition Service; service IDs, paths and FOLIO_* variables deliberately remain compatible.
+
+### Optional setup assistant
+
+Set OPENROUTER_API_KEY and OPENROUTER_MODEL in the private /opt/folio/.env. Use the full provider/model ID of a model supporting JSON object responses. Keep the key out of the public directory and frontend. The API needs outbound HTTPS to openrouter.ai. Install the updated requirements, rebuild the frontend and restart folio-api. On startup SQLite creates the chat table automatically. No worker restart is needed for chat alone.
+
+Each submission sends the project name, current settings, layout measurements, numeric PDF inspection summary, message and up to four previous exchanges to OpenRouter and the selected model provider. The PDF and its page contents stay local. The last four exchanges are shared within the project and removed when the project is deleted. Chat edits go through Setup autosave. Generate again to update a previously exported PDF.
