@@ -197,3 +197,9 @@ html,body,#root{height:100%;margin:0;overflow:hidden}
 .setup-chat form button{display:grid;place-items:center;background:#456ab3;color:white;border-radius:7px;width:34px;height:34px}
 .setup-chat form button:disabled{opacity:.45}
 
+
+.setup-chat .vision-opt{display:flex;align-items:center;gap:6px;font-size:11px;line-height:1.3;margin:4px 0 7px;cursor:pointer}
+.setup-chat .vision-opt input{width:14px;height:14px;flex:none}
+.chat-log summary{cursor:pointer;color:#355ba2}
+.chat-log:has(details[open]){max-height:42dvh}
+.chat-log img{max-height:36dvh;margin:auto;max-width:100%}

@@ -19,6 +19,9 @@ def main():
     try:
         if mode=='inspect':
             result=inspect_pdf(Path(sys.argv[2]))
+        elif mode=='alignment':
+            from .alignment import run
+            result=run(sys.argv[2])
         elif mode=='compose':
             from .worker import execute_job
             execute_job(sys.argv[2]);result={'ok':True}

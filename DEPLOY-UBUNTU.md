@@ -154,4 +154,12 @@ Install `fonts-dejavu-core` for embedded Unicode English/Turkish calibration lab
 
 Set OPENROUTER_API_KEY and OPENROUTER_MODEL in the private /opt/folio/.env. Use the full provider/model ID of a model supporting JSON object responses. Keep the key out of the public directory and frontend. The API needs outbound HTTPS to openrouter.ai. Install the updated requirements, rebuild the frontend and restart folio-api. On startup SQLite creates the chat table automatically. No worker restart is needed for chat alone.
 
-Each submission sends the project name, current settings, layout measurements, numeric PDF inspection summary, message and up to four previous exchanges to OpenRouter and the selected model provider. The PDF and its page contents stay local. The last four exchanges are shared within the project and removed when the project is deleted. Chat edits go through Setup autosave. Generate again to update a previously exported PDF.
+Each submission sends the project name, current settings, layout measurements, numeric PDF inspection summary, message and up to four previous exchanges to OpenRouter and the selected model provider. The original PDF stays local. The optional visual check shares sample images as described below. The last four exchanges are shared within the project and removed when the project is deleted. Chat edits go through Setup autosave. Generate again to update a previously exported PDF.
+
+### Duplex text alignment
+
+Install requirements-lock.txt in the API virtual environment (including pypdfium2 and Pillow), rebuild the frontend and restart folio-api. OPENROUTER_VISION_MODEL optionally overrides OPENROUTER_MODEL for requests with images. Use an image-capable model supporting JSON responses.
+
+Ask the setup assistant to align front and back text. On demand, it samples up to 20 distinct physical page pairs. The private project folder caches numeric body bounds in text-bounds-v1.json. The original file stays unchanged. Automatic correction uses a single global back offset, requires at least three consistent measurements covering at least half the sample, and respects normal fit validation. Check the sample overlay and print a physical proof. Regenerate the production PDF to use the new settings.
+
+The optional checkbox shares a sample front, back, mirrored overlay and diagram with OpenRouter and its provider for one message. The images may include readable book content. Vision provides qualitative feedback on scans or illustrations. It cannot authorize a precise automatic offset without reliable text measurements. The overlay in chat is temporary.
