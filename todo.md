@@ -368,4 +368,4 @@ See todo-v0.2.md for the current detailed completion checklist and retained prod
 
 - [x] Add bilingual OpenRouter setup chat, four exchanges per project, validated settings edits, immediate drawing updates and a blocking spinner. Test with simulated provider responses.
 
-- [x] Sample and cache body-text bounds, calculate duplex back offsets, flag inconsistent layouts, offer one-message OpenRouter image analysis and a local proof overlay.
+- [x] Sample and cache body-text bounds, calculate duplex back offsets, flag inconsistent layouts, offer OpenRouter image analysis (checked by default, respecting changes within the open chat) and a local proof overlay.

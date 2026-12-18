@@ -11,7 +11,7 @@ export function SetupChat({id,name,settings,thinking,setThinking,api,apply}:Prop
  const tr=settings.language==='tr';
  const [history,setHistory]=useState<Pair[]>([]),[draft,setDraft]=useState(''),[error,setError]=useState(''),[expanded,setExpanded]=useState(true);
  const log=useRef<HTMLDivElement>(null),input=useRef<HTMLTextAreaElement>(null);
- const [vision,setVision]=useState(false),[proof,setProof]=useState<Result|null>(null);
+ const [vision,setVision]=useState(true),[proof,setProof]=useState<Result|null>(null);
  const path='/api/projects/'+id+'/chat';
  const seq=useRef(0);
  useEffect(()=>{
@@ -27,7 +27,7 @@ export function SetupChat({id,name,settings,thinking,setThinking,api,apply}:Prop
    try{
      const result=await api<Result>(path,'POST',{name,settings,message:draft.trim(),vision});
      if(n!==seq.current)return;
-     apply(result);setProof(result);setVision(false);setHistory(result.history);setDraft('');
+     apply(result);setProof(result);setHistory(result.history);setDraft('');
    }catch(e){if(n===seq.current)setError((e as Error).message)}
    finally{setThinking(false);requestAnimationFrame(()=>input.current?.focus())}
  }
